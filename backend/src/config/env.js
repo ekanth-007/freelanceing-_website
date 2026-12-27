@@ -1,3 +1,4 @@
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
@@ -41,7 +42,12 @@ export const env = {
   gtmContainerId: process.env.GTM_CONTAINER_ID?.trim() || "",
   whatsappUrl: process.env.WHATSAPP_URL?.trim() || "",
   linkedinUrl: process.env.LINKEDIN_URL?.trim() || "",
-  uploadDir: path.resolve(BACKEND_ROOT, process.env.UPLOAD_DIR || "uploads"),
+  // On Vercel Functions the deployment filesystem is read-only; fall back to /tmp unless UPLOAD_DIR is set.
+  uploadDir: process.env.UPLOAD_DIR
+    ? path.resolve(BACKEND_ROOT, process.env.UPLOAD_DIR)
+    : process.env.VERCEL
+      ? path.join(os.tmpdir(), "uploads")
+      : path.resolve(BACKEND_ROOT, "uploads"),
   adminEmail: process.env.ADMIN_EMAIL?.trim() || "",
   adminName: process.env.ADMIN_NAME?.trim() || "Site Admin",
   adminPassword: process.env.ADMIN_PASSWORD || "",

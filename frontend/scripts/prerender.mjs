@@ -11,7 +11,8 @@ const backendStaticRoot = path.resolve(frontendRoot, "../../backend/src/main/res
 for (const envPath of [path.resolve(frontendRoot, "../../.env"), path.resolve(frontendRoot, "../.env")]) {
   if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
 }
-const apiBase = (process.env.PRERENDER_API_URL || process.env.VITE_API_BASE_URL || "https://websiteown1-production.up.railway.app/api/v1").replace(/\/$/, "");
+const rawApiBase = (process.env.PRERENDER_API_URL || process.env.VITE_API_BASE_URL || "").trim();
+const apiBase = /^https?:\/\//i.test(rawApiBase) ? rawApiBase.replace(/\/$/, "") : "";
 
 if (!fs.existsSync(path.resolve(distRoot, "index.html"))) {
   throw new Error("Run the Vite client build before prerendering.");
@@ -24,6 +25,13 @@ const server = await import(pathToFileURL(serverEntry).href);
 const timeout = (milliseconds) => AbortSignal.timeout(milliseconds);
 
 async function getPublic(apiPath, fallback) {
+  if (!apiBase) {
+    if (process.env.VITE_USE_MOCK_DATA === "true") {
+      const mockValue = resolveMockPublicData(apiPath);
+      if (mockValue !== undefined) return mockValue;
+    }
+    return fallback;
+  }
   const fetchLive = async () => {
     const response = await fetch(`${apiBase}${apiPath}`, { signal: timeout(3500) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

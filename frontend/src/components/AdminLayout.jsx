@@ -203,10 +203,11 @@ export default function AdminLayout() {
     staleTime: 60_000,
   });
 
+  const adminId = admin?.id;
   // Real-time Server-Sent Events subscription using Authorization Bearer header
   useEffect(() => {
     const token = getAccessToken();
-    if (!admin || !token || typeof fetch !== "function" || typeof ReadableStream === "undefined") {
+    if (!adminId || !token || typeof globalThis.fetch !== "function" || typeof globalThis.ReadableStream === "undefined") {
       return undefined;
     }
     const baseURL = import.meta.env.VITE_API_BASE_URL ?? "/api/v1";
@@ -219,9 +220,9 @@ export default function AdminLayout() {
       if (!active) return;
       const latestToken = getAccessToken();
       if (!latestToken) return;
-      controller = new AbortController();
+      controller = new globalThis.AbortController();
       try {
-        const response = await fetch(streamUrl, {
+        const response = await globalThis.fetch(streamUrl, {
           headers: { Authorization: `Bearer ${latestToken}`, Accept: "text/event-stream" },
           credentials: "include",
           signal: controller.signal,
@@ -232,7 +233,7 @@ export default function AdminLayout() {
         if (active) setStreamConnected(true);
 
         const reader = response.body.getReader();
-        const decoder = new TextDecoder();
+        const decoder = new globalThis.TextDecoder();
         let buffer = "";
 
         while (active) {
@@ -286,7 +287,7 @@ export default function AdminLayout() {
       if (retryTimer) clearTimeout(retryTimer);
       if (controller) controller.abort();
     };
-  }, [admin, queryClient, toast]);
+  }, [adminId, queryClient, toast]);
 
   const markReadMutation = useMutation({
     mutationFn: async (id) => (await apiClient.patch(`/admin/notifications/${id}/read`)).data.data,
@@ -340,7 +341,10 @@ export default function AdminLayout() {
     },
   });
 
-  const allNotifications = notificationsQuery.data?.items || [];
+  const allNotifications = useMemo(
+    () => notificationsQuery.data?.items || [],
+    [notificationsQuery.data?.items],
+  );
   const visibleNotifications = useMemo(
     () => (notificationFilter === "unread" ? allNotifications.filter((n) => !n.read) : allNotifications),
     [allNotifications, notificationFilter],

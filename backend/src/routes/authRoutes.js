@@ -33,6 +33,22 @@ const changePasswordSchema = z.object({
     .max(128, "New password must be at most 128 characters."),
 });
 
+const updateAccountSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password.").max(200),
+    newEmail: z.string().trim().email("Enter a valid email address.").max(254).optional(),
+    newPassword: z
+      .string()
+      .min(12, "New password must be at least 12 characters.")
+      .max(128, "New password must be at most 128 characters.")
+      .optional(),
+    name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120).optional(),
+  })
+  .refine(
+    (values) => Boolean(values.newEmail || values.newPassword || values.name),
+    "Provide a new email, password, or name to update.",
+  );
+
 async function issueSession(req, res, admin) {
   const accessToken = signAccessToken(admin);
   const rawRefresh = generateRefreshToken();
@@ -150,6 +166,87 @@ router.put(
     });
     const session = await issueSession(req, res, req.admin);
     return sendSuccess(res, session, "Password updated successfully.");
+  }),
+);
+
+router.put(
+  "/account",
+  authRateLimiter,
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const parsed = updateAccountSchema.parse(req.body);
+    const valid = await bcrypt.compare(parsed.currentPassword, req.admin.passwordHash);
+    if (!valid) {
+      throw new AppError(400, "Current password is incorrect.", "INVALID_PASSWORD");
+    }
+
+    const changes = [];
+    let revokeSessions = false;
+
+    if (parsed.newEmail) {
+      const normalizedEmail = parsed.newEmail.toLowerCase();
+      if (normalizedEmail !== req.admin.email) {
+        const duplicate = await Admin.findOne({
+          email: normalizedEmail,
+          _id: { $ne: req.admin._id },
+        });
+        if (duplicate) {
+          throw new AppError(409, "That email address is already in use.", "EMAIL_TAKEN");
+        }
+        req.admin.email = normalizedEmail;
+        changes.push("email");
+        revokeSessions = true;
+      }
+    }
+
+    if (parsed.newPassword) {
+      req.admin.passwordHash = await bcrypt.hash(parsed.newPassword, 12);
+      req.admin.forcePasswordChange = false;
+      changes.push("password");
+      revokeSessions = true;
+    }
+
+    if (parsed.name && parsed.name !== req.admin.name) {
+      req.admin.name = parsed.name;
+      changes.push("name");
+    }
+
+    if (changes.length === 0) {
+      const session = {
+        accessToken: signAccessToken(req.admin),
+        admin: req.admin.toJSON(),
+      };
+      return sendSuccess(res, session, "No changes detected.");
+    }
+
+    await req.admin.save();
+
+    if (revokeSessions) {
+      await RefreshToken.updateMany(
+        { adminId: req.admin._id, revokedAt: null },
+        { $set: { revokedAt: new Date() } },
+      );
+    }
+
+    const summary = `Updated admin ${changes.join(", ")} (${req.admin.email})`;
+    await recordAudit(req, "ACCOUNT_UPDATE", "ADMIN", req.admin._id, summary);
+    await createNotification({
+      type: "SECURITY",
+      title: `Admin ${changes.join(" & ")} updated`,
+      message: revokeSessions
+        ? `${summary}. Previous sessions were revoked.`
+        : summary,
+      tone: "warning",
+      link: "/admin/audit",
+      entityType: "ADMIN",
+      entityId: req.admin._id,
+    });
+
+    const session = revokeSessions
+      ? await issueSession(req, res, req.admin)
+      : { accessToken: signAccessToken(req.admin), admin: req.admin.toJSON() };
+
+    return sendSuccess(res, session, "Admin account updated successfully.");
   }),
 );
 

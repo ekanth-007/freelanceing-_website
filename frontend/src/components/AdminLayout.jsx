@@ -18,6 +18,7 @@ import {
   FolderKanban,
   GitBranch,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -82,6 +83,7 @@ export const ADMIN_NAV_GROUPS = [
     items: [
       { to: "/admin/profile", label: "Profile & Bio", icon: UserRound },
       { to: "/admin/settings/website", label: "Website Settings", icon: Settings2 },
+      { to: "/admin/account", label: "Account & Security", icon: KeyRound },
       { to: "/admin/audit", label: "Audit Log", icon: Activity },
     ],
   },
@@ -106,6 +108,7 @@ const ROUTE_LABELS = {
   "/admin/profile": "Profile & Experience",
   "/admin/settings/website": "Website Settings",
   "/admin/audit": "Audit Log",
+  "/admin/account": "Account & Security",
   "/admin/change-password": "Change Password",
 };
 

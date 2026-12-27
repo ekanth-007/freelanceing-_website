@@ -254,4 +254,51 @@ describe("live MongoDB integration tests", () => {
     assert.equal(clearRes.status, 200);
     assert.equal((await clearRes.json()).data.unreadCount, 0);
   });
+
+  it("updates admin email and password via PUT /auth/account with current password check", async (t) => {
+    if (!connected) return t.skip("MongoDB not reachable on 127.0.0.1:27017");
+
+    // Wrong current password must fail
+    const badPw = await fetch(`${baseUrl}/api/v1/auth/account`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        currentPassword: "WrongPassword123!",
+        newEmail: "updated@local.test",
+      }),
+    });
+    assert.equal(badPw.status, 400);
+
+    // Update email + password with valid current password
+    const ok = await fetch(`${baseUrl}/api/v1/auth/account`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        currentPassword: "StrongTestPass123!",
+        newEmail: "updated@local.test",
+        newPassword: "NewStrongTestPass456!",
+      }),
+    });
+    assert.equal(ok.status, 200);
+    const body = await ok.json();
+    assert.equal(body.data.admin.email, "updated@local.test");
+    assert.ok(body.data.accessToken);
+
+    // Login works with the new email and password
+    const loginRes = await fetch(`${baseUrl}/api/v1/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "updated@local.test",
+        password: "NewStrongTestPass456!",
+      }),
+    });
+    assert.equal(loginRes.status, 200);
+  });
 });

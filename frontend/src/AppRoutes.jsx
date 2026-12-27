@@ -124,6 +124,7 @@ export default function AppRoutes() {
             <Route path="finance" element={<FinanceManagementPage />} />
             <Route path="invoices" element={<Navigate to="/admin/finance" replace />} />
             <Route path="media" element={<MediaPage />} />
+            <Route path="account" element={<ChangePasswordPage embedded />} />
             <Route path="audit" element={<AuditPage />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>

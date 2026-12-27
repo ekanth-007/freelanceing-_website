@@ -24,18 +24,26 @@ export function createApp() {
     }),
   );
 
-  app.use(
+  app.use((req, res, next) =>
     cors({
       origin(origin, callback) {
         if (!origin) return callback(null, true);
         if (env.corsOrigins.includes(origin)) return callback(null, true);
+        // Allow exact same-origin requests (e.g. multi-service Vercel domain & preview deployments).
+        try {
+          const originHost = new URL(origin).host;
+          const reqHost = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+          if (reqHost && originHost === reqHost) return callback(null, true);
+        } catch {
+          // Malformed Origin header falls through to CORS rejection.
+        }
         if (!env.isProd && /^http:\/\/localhost:\d+$/.test(origin)) {
           return callback(null, true);
         }
         return callback(new AppError(403, "Origin not allowed by CORS.", "CORS_FORBIDDEN"));
       },
       credentials: true,
-    }),
+    })(req, res, next),
   );
 
   app.use(cookieParser());

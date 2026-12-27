@@ -29,7 +29,7 @@ export const env = {
   refreshTokenTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS || 7),
   corsOrigins: (
     process.env.CORS_ORIGINS ||
-    "http://localhost:5173,https://websiteown-frontend.vercel.app"
+    "http://localhost:5173,https://freelanceing-website.vercel.app,https://websiteown-frontend.vercel.app"
   )
     .split(",")
     .map((origin) => origin.trim())

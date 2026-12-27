@@ -1,0 +1,400 @@
+/* Hallmark · shape: Narrative Workflow · genre: modern-minimal · theme: Console · redesign: full
+ * hero: Stage · nav: edge-aligned · footer: colophon block · imagery: none · signature: engineering stack and live service telemetry · console: graphite
+ * axes: dark/grotesk-sans/chromatic-amber · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: S, elevated hairline panel surfaces with explicit 1px rules */
+/* Hallmark · dropped text-violet-200 · Replaced violet utility classes on empty state action links with Console design tokens */
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+@theme {
+  --font-sans: 'Host Grotesk', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Console Accent & Neutral Palette */
+  --color-primary-50: var(--color-paper-2);
+  --color-primary-100: var(--color-paper-2);
+  --color-primary-200: var(--color-rule-2);
+  --color-primary-300: var(--color-muted);
+  --color-primary-400: var(--color-cool);
+  --color-primary-500: var(--color-accent);
+  --color-primary-600: var(--color-accent);
+  --color-primary-700: var(--color-accent-soft);
+  --color-primary-800: var(--color-paper-3);
+  --color-primary-900: var(--color-paper);
+
+  /* Semantic Status Tokens */
+  --color-success-500: var(--color-ok);
+  --color-warning-500: var(--color-accent);
+  --color-danger-500: var(--color-bad);
+  --color-info-500: var(--color-cool);
+}
+
+/* Light Mode Variables */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --bg-app: oklch(98.5% 0.004 250);
+  --bg-surface: oklch(100% 0 0);
+  --bg-surface-elevated: oklch(100% 0 0);
+  --bg-surface-subtle: oklch(96% 0.005 250);
+  --border-subtle: oklch(90% 0.008 250);
+  --border-strong: oklch(82% 0.01 250);
+  --text-primary: oklch(21% 0.012 250);
+  --text-secondary: oklch(42% 0.015 250);
+  --text-muted: oklch(62% 0.015 250);
+  --text-on-accent: oklch(100% 0 0);
+  --card-shadow: 0 1px 3px 0 oklch(0% 0 0 / 0.05), 0 1px 2px -1px oklch(0% 0 0 / 0.05);
+  --modal-shadow: 0 20px 25px -5px oklch(0% 0 0 / 0.1), 0 8px 10px -6px oklch(0% 0 0 / 0.1);
+  --focus-ring: var(--color-focus);
+}
+
+/* Dark Mode Variables (Public Console Theme) */
+[data-theme="dark"],
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --bg-app: var(--color-paper);
+  --bg-surface: var(--color-paper-2);
+  --bg-surface-elevated: var(--color-paper-2);
+  --bg-surface-subtle: var(--color-paper-3);
+  --border-subtle: var(--color-rule);
+  --border-strong: var(--color-rule-2);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-2);
+  --text-muted: var(--color-muted);
+  --text-on-accent: var(--color-accent-ink);
+  --card-shadow: none;
+  --modal-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  --focus-ring: var(--color-focus);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  overflow-x: clip;
+}
+
+html {
+  overflow-x: clip;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter var(--dur-short) var(--ease-out) forwards;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+::selection {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rich-content > :first-child {
+  margin-top: 0;
+}
+
+.rich-content > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-content p,
+.rich-content li {
+  color: var(--color-muted);
+  font-size: var(--text-md);
+  line-height: 1.6;
+}
+
+.rich-content p + p,
+.rich-content p + ul,
+.rich-content p + ol {
+  margin-top: var(--space-md);
+}
+
+.rich-content h2,
+.rich-content h3,
+.rich-content h4 {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.2;
+  margin: var(--space-xl) 0 var(--space-sm);
+}
+
+.rich-content h2 {
+  font-size: var(--text-2xl);
+}
+
+.rich-content h3 {
+  font-size: var(--text-xl);
+}
+
+.rich-content ul,
+.rich-content ol {
+  margin: var(--space-md) 0;
+  padding-left: var(--space-lg);
+}
+
+.rich-content ul {
+  list-style: disc;
+}
+
+.rich-content ol {
+  list-style: decimal;
+}
+
+.rich-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-2);
+  text-underline-offset: 3px;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.rich-content a:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+}
+
+.rich-content blockquote {
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-2);
+  margin: var(--space-lg) 0;
+  padding-left: var(--space-md);
+}
+
+.rich-content hr {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  margin: var(--space-xl) 0;
+}
+
+.rich-content img {
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  height: auto;
+  margin: var(--space-lg) 0;
+  max-width: 100%;
+}
+
+/* Admin Plane Background & Cohesive Warm Light Surface System (Light mode only)
+ * Scoped to .admin-tokens / .admin-plane so the public Console theme stays untouched.
+ */
+.admin-tokens,
+.admin-plane {
+  color-scheme: light;
+  --bg-app: #f7f7f5;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #ffffff;
+  --bg-surface-subtle: #efefec;
+  --admin-topbar-bg: rgba(255, 255, 255, 0.88);
+  --admin-topbar-border: rgba(24, 24, 27, 0.09);
+  --border-subtle: rgba(24, 24, 27, 0.09);
+  --border-strong: rgba(24, 24, 27, 0.18);
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
+  --text-on-accent: #18181b;
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 8px 24px -12px rgba(0, 0, 0, 0.08);
+  --modal-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.18);
+}
+
+.admin-plane {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.admin-canvas {
+  background-color: #f7f7f5;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-attachment: fixed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tilt-card {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tilt-card:hover {
+    transform: perspective(900px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card,
+  .tilt-card:hover,
+  .hero-3d-plane,
+  .hero-screen-float,
+  .hero-screen-float-delay,
+  .hero-screen-float-slow {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.hero-3d-stage {
+  --hero-rx: 0deg;
+  --hero-ry: 0deg;
+  perspective: 1100px;
+}
+
+.hero-3d-plane {
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: rotateX(var(--hero-rx)) rotateY(var(--hero-ry));
+}
+
+@keyframes float-screen {
+  0%, 100% {
+    transform: translateZ(20px) translateY(0px);
+  }
+  50% {
+    transform: translateZ(20px) translateY(-6px);
+  }
+}
+
+.hero-screen-float {
+  animation: float-screen 6s ease-in-out infinite;
+}
+
+.hero-screen-float-delay {
+  animation: float-screen 7s ease-in-out 1.2s infinite;
+}
+
+.hero-screen-float-slow {
+  animation: float-screen 8s ease-in-out 2.4s infinite;
+}
+
+/* Public site crisp monochrome white & black theme (scoped away from .admin-plane) */
+.public-theme {
+  color-scheme: light;
+  --color-paper: #ffffff;
+  --color-paper-2: #f5f5f5;
+  --color-paper-3: #ededed;
+  --color-ink: #0a0a0a;
+  --color-ink-2: #262626;
+  --color-muted: #525252;
+  --color-rule: rgba(0, 0, 0, 0.12);
+  --color-rule-2: rgba(0, 0, 0, 0.28);
+  --color-accent: #000000;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: rgba(0, 0, 0, 0.06);
+  --color-focus: #000000;
+  --color-cool: #171717;
+  --color-cool-soft: rgba(0, 0, 0, 0.06);
+  --color-ok: #15803d;
+  --color-ok-soft: rgba(21, 128, 61, 0.1);
+  --color-bad: #be123c;
+  --color-bad-soft: rgba(190, 18, 60, 0.08);
+  --brand-gradient: linear-gradient(135deg, #000000 0%, #3f3f46 100%);
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #ededed;
+  --border-subtle: rgba(0, 0, 0, 0.12);
+  --text-primary: #0a0a0a;
+  --text-secondary: #262626;
+  --text-muted: #525252;
+  --radius-card: 16px;
+  --radius-pill: 10px;
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.public-gradient-text {
+  background: linear-gradient(135deg, #000000 0%, #525252 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-dot-grid {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+.hero-blob-glow {
+  background: radial-gradient(circle at 42% 38%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.03) 40%, rgba(255, 255, 255, 0) 72%);
+}
+
+.hero-photo-mask {
+  mask-image: linear-gradient(to bottom, #000000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000000 78%, transparent 100%);
+}
+
+@keyframes soft-tile-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.hero-tile-float {
+  animation: soft-tile-float 6s ease-in-out infinite;
+}
+
+.hero-tile-float-alt {
+  animation: soft-tile-float 7s ease-in-out 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-tile-float,
+  .hero-tile-float-alt {
+    animation: none !important;
+  }
+}

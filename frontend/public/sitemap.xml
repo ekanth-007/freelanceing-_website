@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/about</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/services</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/portfolio</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/pricing</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/contact</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/quote</loc>
+  </url>
+  <url>
+    <loc>https://websiteown-frontend.vercel.app/privacy</loc>
+  </url>
+</urlset>

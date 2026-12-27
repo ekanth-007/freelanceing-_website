@@ -1,0 +1,21 @@
+# Eknath Changade
+> Freelance Java & React Developer · Pune. Business websites, admin panels, booking/order systems, and REST APIs built with Spring Boot and React for small businesses and startups.
+
+## Main pages
+- [Home](https://websiteown-frontend.vercel.app/): Overview of services, projects, tools, and how to get a free quote.
+- [About](https://websiteown-frontend.vercel.app/about): Background, education, skills, and resume.
+- [Services](https://websiteown-frontend.vercel.app/services): Business Website, Admin Panel & Management System, Booking & Online Ordering, and Backend API & Existing Project Help.
+- [Work](https://websiteown-frontend.vercel.app/portfolio): Case studies and demo/concept web application projects.
+- [Pricing](https://websiteown-frontend.vercel.app/pricing): Packages including Small Business Website, timeline, revisions, support, and payment terms.
+- [Contact](https://websiteown-frontend.vercel.app/contact): Email, WhatsApp, or project inquiry form.
+- [Get a free quote](https://websiteown-frontend.vercel.app/quote): Submit project scope, optional budget, timeline, and attachments.
+- [Privacy Policy](https://websiteown-frontend.vercel.app/privacy): How contact/quote forms, file attachments, Google Tag Manager, analytics, cookies, and spam protection are handled.
+
+## Key facts
+- Name: Eknath Changade
+- Tagline: Freelance Java & React Developer · Pune
+- Location: Pune, Maharashtra, India (IST, remote-friendly)
+- Core stack: Java, Spring Boot, REST APIs, MySQL, React.js, Tailwind CSS
+- WhatsApp: https://wa.me/918329274587
+- LinkedIn: https://linkedin.com/in/eknath-changade-full-stack-java-developer
+- Contact email: ekanathchangade@gmail.com

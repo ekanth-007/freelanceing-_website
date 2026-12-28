@@ -21,15 +21,15 @@ export default function SectionHeading({
     >
       <div className="max-w-2xl">
         {eyebrow && (
-          <p className="mb-2 text-sm font-medium tracking-wide text-[#525252]">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pub-accent-cyan)]">
             {eyebrow}
           </p>
         )}
-        <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-black sm:text-[32px]">
+        <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-[var(--pub-ink)] sm:text-[32px]">
           {title}
         </h2>
         {description && (
-          <p className="mt-3 text-base leading-7 text-[#525252]">
+          <p className="mt-3 text-base leading-7 text-[var(--pub-muted)]">
             {description}
           </p>
         )}
@@ -37,10 +37,10 @@ export default function SectionHeading({
       {linkTo && (
         <Link
           to={linkTo}
-          className="inline-flex shrink-0 items-center gap-1.5 text-base font-medium text-[#262626] transition-colors motion-reduce:transition-none hover:text-black"
+          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--pub-primary)] transition-colors motion-reduce:transition-none hover:text-[var(--pub-primary-hover)]"
         >
           {linkLabel || "View all"}
-          <ArrowRight size={16} aria-hidden="true" />
+          <ArrowRight size={15} aria-hidden="true" />
         </Link>
       )}
     </div>

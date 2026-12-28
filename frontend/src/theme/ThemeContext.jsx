@@ -4,7 +4,7 @@ const THEME_STORAGE_KEY = "freelance_admin_theme";
 
 const ThemeContext = createContext({
   theme: "system",
-  resolvedTheme: "dark",
+  resolvedTheme: "light",
   setTheme: () => {},
 });
 
@@ -27,7 +27,7 @@ export function ThemeProvider({ children, defaultTheme = "system" }) {
     if (typeof window !== "undefined" && window.matchMedia) {
       return window.matchMedia("(prefers-color-scheme: dark)").matches;
     }
-    return true; // Default to dark in SSR/fallback
+    return false; // Default to light in SSR/fallback to match index.html theme-color
   });
 
   useEffect(() => {
@@ -61,6 +61,10 @@ export function ThemeProvider({ children, defaultTheme = "system" }) {
     const root = document.documentElement;
     root.setAttribute("data-theme", resolvedTheme);
     root.style.colorScheme = resolvedTheme;
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", resolvedTheme === "dark" ? "#0b1220" : "#ffffff");
+    }
   }, [theme, resolvedTheme]);
 
   const value = useMemo(

@@ -9,8 +9,8 @@ export default function Card({
   ...props
 }) {
   const surface = highlighted
-    ? "border-black/40 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_18px_42px_-20px_rgba(0,0,0,0.18)]"
-    : "border-black/12 bg-white hover:border-black/30";
+    ? "border-[var(--pub-primary)]/50 bg-[var(--pub-surface)] shadow-[0_0_0_1px_var(--pub-primary-soft),var(--pub-shadow-card)]"
+    : "border-[var(--pub-border)] bg-[var(--pub-surface)] shadow-[var(--pub-shadow-card)] hover:border-[var(--pub-border-strong)]";
 
   const cardNode = (
     <Component

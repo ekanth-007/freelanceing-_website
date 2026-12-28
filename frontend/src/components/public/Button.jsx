@@ -2,11 +2,13 @@ import { forwardRef } from "react";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-black text-white shadow-[0_10px_28px_-10px_rgba(0,0,0,0.35)] hover:bg-[#262626] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
+    "bg-[var(--pub-primary)] text-[var(--pub-primary-ink)] shadow-[var(--pub-shadow-cta)] hover:bg-[var(--pub-primary-hover)] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pub-primary)]",
   secondary:
-    "border border-black/25 bg-white text-black hover:border-black/60 hover:bg-[#f2f2f2] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
+    "border border-[var(--pub-border-strong)] bg-[var(--pub-surface)] text-[var(--pub-ink)] hover:border-[var(--pub-primary)] hover:bg-[var(--pub-surface-subtle)] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pub-primary)]",
   ghost:
-    "text-[#404040] hover:bg-[#f2f2f2] hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
+    "text-[var(--pub-ink-2)] hover:bg-[var(--pub-surface-subtle)] hover:text-[var(--pub-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pub-primary)]",
+  navy:
+    "bg-[var(--pub-navy)] text-white shadow-sm hover:opacity-92 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pub-primary)]",
 };
 
 const SIZE_CLASSES = {

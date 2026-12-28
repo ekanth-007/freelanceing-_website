@@ -4606,19 +4606,22 @@ export function PublicNotFoundPage() {
         noIndex
       />
       <PageShell className="grid min-h-[60vh] place-items-center text-center">
-        <div>
-          <h1 className="text-3xl font-medium text-[var(--color-ink)] sm:text-4xl">
-            404: This page isn’t here.
+        <div className="max-w-lg rounded-2xl border border-[var(--pub-border)] bg-[var(--pub-surface)] p-8 shadow-[var(--pub-shadow-card)] sm:p-10">
+          <p className="font-mono text-sm font-semibold tracking-widest text-[var(--pub-accent-cyan)]">
+            404
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--pub-ink)] sm:text-4xl">
+            This page isn&apos;t here.
           </h1>
-          <p className="mt-3 text-sm text-[var(--color-muted)]">
-            The link may have changed or the page may have been removed.
+          <p className="mt-3 text-sm leading-6 text-[var(--pub-muted)] sm:text-base">
+            The link may have changed or the page may have been removed. Let&apos;s get you back on track.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <PublicButton as={Link} to="/">
               <ArrowLeft size={16} /> Return home
             </PublicButton>
             <PublicButton as={Link} to="/portfolio" variant="secondary">
-              View portfolio
+              View work
             </PublicButton>
           </div>
         </div>

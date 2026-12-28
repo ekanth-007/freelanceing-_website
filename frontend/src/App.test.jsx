@@ -87,6 +87,19 @@ describe("freelance platform public site", () => {
     expect(screen.queryByRole("link", { name: "Writing" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /words from collaborators/i })).not.toBeInTheDocument();
 
+    // View All Skills expands beyond 10 unique verified skills
+    const viewAllSkillsBtn = await screen.findByRole("button", { name: /view all skills/i });
+    expect(viewAllSkillsBtn).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(viewAllSkillsBtn);
+    expect(viewAllSkillsBtn).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Spring Security")).toBeInTheDocument();
+    expect(screen.getByText("Redux")).toBeInTheDocument();
+    // MySQL appears only once as a skill label inside the My Skills card (ignoring aria-hidden SVG <text>)
+    const skillsCard = screen.getByRole("heading", { name: "My Skills" }).closest("div.rounded-2xl");
+    expect(
+      Array.from(skillsCard.querySelectorAll("span")).filter((el) => el.textContent?.trim() === "MySQL"),
+    ).toHaveLength(1);
+
     // Floating WhatsApp button present and unified navbar links
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(nav.textContent).toContain("Home");
@@ -102,7 +115,7 @@ describe("freelance platform public site", () => {
     const floatingWhatsapp = screen.getByRole("link", { name: "Chat on WhatsApp" });
     expect(floatingWhatsapp).toHaveAttribute("href", "https://wa.me/918329274587");
 
-    const footerNote = screen.getByText(/business websites, admin panels & rest apis · pune, india/i);
+    const footerNote = screen.getByText(/full stack java & react development · pune, maharashtra, india/i);
     expect(footerNote.parentElement?.className).toContain("pb-24");
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
@@ -193,6 +206,11 @@ describe("freelance platform public site", () => {
       expect((await screen.findAllByRole("heading", { name: project.title })).length).toBeGreaterThanOrEqual(1);
     }
     expect(screen.getAllByText("Demo / Concept").length).toBe(mockProjects.length);
+    await waitFor(() => {
+      const desc = document.querySelector('meta[name="description"]')?.getAttribute("content") || "";
+      expect(desc).toMatch(/Career Connect Portal/);
+      expect(desc).not.toMatch(/enterprise platforms/i);
+    });
   });
 
   it("loads case study and service detail pages directly with structured sections and handles missing slugs", async () => {
@@ -267,11 +285,12 @@ describe("freelance platform public site", () => {
       screen.getByText("Timeline and payment terms are confirmed in your quote."),
     ).toBeInTheDocument();
 
-    // No duplicate revision or deployment support lines inside the same card
-    expect(screen.getAllByText("1 revision round")).toHaveLength(1);
-    expect(screen.getAllByText("2 revision rounds")).toHaveLength(1);
-    expect(screen.getAllByText("3 revision rounds")).toHaveLength(1);
+    // No duplicate revision or deployment support lines inside the same card (excluding comparison table)
+    expect(screen.getAllByText("1 revision round").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("2 revision rounds").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("3 revision rounds").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Deployment support")).toHaveLength(3);
+    expect(screen.getByRole("heading", { name: "Compare packages" })).toBeInTheDocument();
 
     // API package "React portal" line stripped
     expect(screen.getByText("Spring Boot REST APIs")).toBeInTheDocument();
@@ -282,6 +301,8 @@ describe("freelance platform public site", () => {
     fireEvent.click(usdButton);
     expect(usdButton).toHaveAttribute("aria-pressed", "true");
     expect(screen.getAllByText(/USD pricing is not listed/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByRole("link", { name: /request usd quote/i }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("heading", { name: /maintenance & technical support/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "INR" }));
     expect(screen.getByText("Starting at ₹8,000")).toBeInTheDocument();
   });
@@ -297,27 +318,70 @@ describe("freelance platform public site", () => {
     expect(screen.getByText(/Cloudflare Turnstile/)).toBeInTheDocument();
   });
 
-  it("validates quote details and attachments before any submission", async () => {
+  it("validates the 5-step quote wizard and attachments before any submission", async () => {
     window.history.pushState({}, "", "/quote");
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: /tell me about the work/i })).toBeInTheDocument();
-    const submit = await screen.findByRole("button", { name: /send quote request/i });
-    await waitFor(() => expect(submit).not.toBeDisabled());
-    fireEvent.click(submit);
+    expect(screen.getByText(/Step 1 of 5: Client Details/i)).toBeInTheDocument();
 
+    // Step 1 validation
+    fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
     expect(await screen.findByText("Enter at least 2 characters.")).toBeInTheDocument();
     expect(screen.getByText("Enter a valid email address.")).toBeInTheDocument();
-    expect(screen.getByText("Add a little more detail (at least 20 characters).")).toBeInTheDocument();
-    expect(screen.getByText("Choose or enter a project type.")).toBeInTheDocument();
 
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Eknath Changade" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "ekanath@gmail.com" } });
+    fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
+
+    // Step 2 validation
+    expect(await screen.findByText(/Step 2 of 5: Project Details/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
+    expect(await screen.findByText("Choose or enter a project type.")).toBeInTheDocument();
+    expect(screen.getByText("Add a little more detail (at least 20 characters).")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Project category"), { target: { value: "Web Application" } });
+    fireEvent.change(screen.getByLabelText("Project details"), {
+      target: { value: "Need a Spring Boot and React dashboard for managing bookings." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
+
+    // Step 3 -> Step 4
+    expect(await screen.findByText(/Step 3 of 5: Budget & Timeline/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
+
+    // Step 4 attachment validation
+    expect(await screen.findByText(/Step 4 of 5: Attachments/i)).toBeInTheDocument();
     const attachmentInput = screen.getByLabelText("Attachments (optional)");
     const badFile = new File(["hello"], "notes.txt", { type: "text/plain" });
     fireEvent.change(attachmentInput, { target: { files: [badFile] } });
-    fireEvent.click(submit);
+    fireEvent.click(screen.getByRole("button", { name: /^next$/i }));
     expect(
       await screen.findByText(/Use up to 5 PNG, JPEG, GIF, WebP, or PDF files/i),
     ).toBeInTheDocument();
+  });
+
+  it("renders the dedicated Resume page with verified experience, education, training, and PDF download", async () => {
+    window.history.pushState({}, "", "/resume");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Eknath Changade" })).toBeInTheDocument();
+    expect(screen.getByText("Software Engineer – Full Stack Java & DevOps")).toBeInTheDocument();
+    expect(screen.getByText("Accure Softech Pvt Ltd")).toBeInTheDocument();
+    expect(screen.getByText("B.E. Information Technology")).toBeInTheDocument();
+    expect(screen.getByText("SEED Infotech, Pune")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /download pdf/i })).toHaveAttribute("href", "/resume.pdf");
+  });
+
+  it("filters and searches projects on the Portfolio page", async () => {
+    window.history.pushState({}, "", "/portfolio");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Career Connect Portal" })).toBeInTheDocument();
+    const searchInput = screen.getByPlaceholderText(/search projects or tech/i);
+    fireEvent.change(searchInput, { target: { value: "Hospital" } });
+    expect(screen.getByRole("heading", { name: "Hospital Management System" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Career Connect Portal" })).not.toBeInTheDocument();
   });
 
   it("submits a contact inquiry and shows its reference number", async () => {
@@ -330,6 +394,7 @@ describe("freelance platform public site", () => {
     expect(
       await screen.findByText(/tell me about your business website, admin panel, or app idea/i),
     ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /connect on linkedin/i })).toBeInTheDocument();
     fireEvent.change(await screen.findByLabelText("Your name"), { target: { value: "Eknath Changade" } });
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "ekanath@gmail.com" } });
     fireEvent.change(screen.getByLabelText("How can I help?"), {
@@ -409,13 +474,19 @@ describe("freelance platform public site", () => {
     await waitFor(() => {
       expect(document.title).toContain("Services | Eknath Changade");
       expect(document.querySelector('meta[name="description"]')?.getAttribute("content")).toMatch(
-        /websites and software that save you time/i,
+        /full stack web development, java & spring boot/i,
       );
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
-        "https://websiteown-frontend.vercel.app/services",
+        "https://freelanceing-website.vercel.app/services",
       );
       expect(document.querySelector('meta[property="og:url"]')?.getAttribute("content")).toBe(
-        "https://websiteown-frontend.vercel.app/services",
+        "https://freelanceing-website.vercel.app/services",
+      );
+      expect(document.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe(
+        "https://freelanceing-website.vercel.app/profile.jpg",
+      );
+      expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute("content")).toBe(
+        "https://freelanceing-website.vercel.app/profile.jpg",
       );
     });
   });

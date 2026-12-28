@@ -35,7 +35,7 @@ export const env = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   publicSiteUrl:
-    process.env.PUBLIC_SITE_URL?.trim() || "https://websiteown-frontend.vercel.app",
+    process.env.PUBLIC_SITE_URL?.trim() || "https://freelanceing-website.vercel.app",
   turnstileEnabled: process.env.TURNSTILE_ENABLED === "true",
   turnstileSiteKey: process.env.TURNSTILE_SITE_KEY?.trim() || "",
   turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY?.trim() || "",

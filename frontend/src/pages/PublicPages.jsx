@@ -13,6 +13,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
   CalendarCheck,
   Check,
   CheckCircle2,
@@ -20,10 +21,13 @@ import {
   ClipboardCheck,
   Clock3,
   Code2,
+  Database,
   ExternalLink,
   Eye,
   FileSpreadsheet,
+  FileText,
   Globe,
+  GraduationCap,
   Layers,
   LayoutDashboard,
   LayoutGrid,
@@ -31,9 +35,12 @@ import {
   MapPin,
   MessageCircle,
   Quote,
+  Search,
   Server,
+  ShoppingBag,
   User,
   UserCheck,
+  Wrench,
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import {
@@ -56,6 +63,7 @@ import {
 import TiltCard from "../components/TiltCard.jsx";
 import { apiClient, apiErrorMessage, publicMediaUrl } from "../lib/api.js";
 import { sanitizeHtml } from "../lib/sanitizeHtml.js";
+import { trackConversionEvent } from "../lib/trackEvent.js";
 import {
   DEFAULT_CONTACT_EMAIL,
   DEFAULT_SEO_TITLE,
@@ -68,10 +76,15 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
+  VERIFIED_EDUCATION,
+  VERIFIED_EXPERIENCE,
+  VERIFIED_SKILL_GROUPS,
+  VERIFIED_TRAINING,
   cleanSocialUrl,
   extractPackageMeta,
   formatPackageTitle,
   isDemoProject,
+  resolveCanonicalSiteUrl,
   resolveLinkedInUrl,
   resolveWhatsAppUrl,
   sanitizeSiteCopy,
@@ -117,13 +130,23 @@ function safeJson(value) {
 }
 
 function siteOrigin(settings) {
-  return (
+  const raw =
     settings?.siteUrl ||
     globalThis.__PUBLIC_SITE_URL__ ||
     (typeof window !== "undefined"
       ? window.location.origin
-      : DEFAULT_SITE_URL)
-  );
+      : DEFAULT_SITE_URL);
+  return resolveCanonicalSiteUrl(raw);
+}
+
+function resolveSeoImageUrl(imageId, origin) {
+  if (!imageId || !origin) return undefined;
+  const cleanOrigin = origin.replace(/\/$/, "");
+  if (typeof imageId === "string") {
+    if (/^https?:\/\//i.test(imageId)) return imageId;
+    if (imageId.startsWith("/")) return `${cleanOrigin}${imageId}`;
+  }
+  return `${cleanOrigin}/api/v1/public/media/${encodeURIComponent(imageId)}`;
 }
 
 function Seo({
@@ -151,10 +174,7 @@ function Seo({
   const canonical = origin
     ? `${origin}${location.pathname === "/" ? "/" : location.pathname}`
     : undefined;
-  const image =
-    imageId && origin
-      ? `${origin}/api/v1/public/media/${encodeURIComponent(imageId)}`
-      : undefined;
+  const image = resolveSeoImageUrl(imageId || "/profile.jpg", origin);
   const structuredData = Array.isArray(jsonLd)
     ? jsonLd
     : jsonLd
@@ -198,10 +218,27 @@ function Seo({
   );
 }
 
+function professionalServiceSchema(settings, profile) {
+  const origin = (siteOrigin(settings) || DEFAULT_SITE_URL).replace(/\/$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: `${profile?.fullName || SITE_NAME} — Full Stack Java & React Development`,
+    description: SITE_DESCRIPTION,
+    url: origin,
+    image: resolveSeoImageUrl(profile?.profileImageId || "/profile.jpg", origin),
+    areaServed: ["India", "Worldwide"],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Pune",
+      addressRegion: "Maharashtra",
+      addressCountry: "IN",
+    },
+  };
+}
+
 function websiteSchema(settings) {
-  const origin = (
-    siteOrigin(settings) || "https://websiteown-frontend.vercel.app"
-  ).replace(/\/$/, "");
+  const origin = (siteOrigin(settings) || DEFAULT_SITE_URL).replace(/\/$/, "");
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -212,9 +249,7 @@ function websiteSchema(settings) {
 
 function breadcrumbSchema(crumbs, settings) {
   if (!crumbs || !crumbs.length) return null;
-  const origin = (
-    siteOrigin(settings) || "https://websiteown-frontend.vercel.app"
-  ).replace(/\/$/, "");
+  const origin = (siteOrigin(settings) || DEFAULT_SITE_URL).replace(/\/$/, "");
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -383,18 +418,19 @@ function formatDate(value) {
   }).format(new Date(value));
 }
 
-function dedupeSkills(rawList, maxCount = 10) {
+function dedupeSkills(rawList, maxCount = null) {
   const source =
     Array.isArray(rawList) && rawList.length > 0
       ? rawList.map((item) => item?.name).filter(Boolean)
       : ["Java", "Spring Boot", "React.js", "JavaScript (ES6+)", "MySQL", "MongoDB", "Git", "REST APIs", "HTML5", "CSS3"];
 
   const canonical = (name) => {
-    const lower = name.trim().toLowerCase();
+    const trimmed = name.trim().replace(/\s+/g, " ");
+    const lower = trimmed.toLowerCase();
     if (lower === "core java" || lower === "advanced java") return "Java";
-    if (lower === "sql") return "MySQL";
+    if (lower === "sql" || lower === "my sql" || lower === "mysql") return "MySQL";
     if (lower === "github") return "Git";
-    return name.trim();
+    return trimmed;
   };
 
   // Prioritize diverse core skills so the 4x2 card doesn't repeat 3 Spring icons.
@@ -427,7 +463,7 @@ function dedupeSkills(rawList, maxCount = 10) {
     if (bi === -1) return -1;
     return ai - bi;
   });
-  return unique.slice(0, maxCount);
+  return typeof maxCount === "number" ? unique.slice(0, maxCount) : unique;
 }
 
 function socialSchema(profile, settings) {
@@ -451,10 +487,7 @@ function socialSchema(profile, settings) {
     jobTitle: SITE_TAGLINE,
     description: sanitizeSiteCopy(profile?.tagline, SITE_DESCRIPTION),
     url: origin,
-    image:
-      profile?.profileImageId && origin
-        ? `${origin}/api/v1/public/media/${encodeURIComponent(profile.profileImageId)}`
-        : undefined,
+    image: resolveSeoImageUrl(profile?.profileImageId || "/profile.jpg", origin),
     email: profile?.email || settings?.contactEmail || undefined,
     address: {
       "@type": "PostalAddress",
@@ -861,7 +894,7 @@ export function HomePage() {
       : SERVICE_CATALOG;
   const projectItems = (projects.data || []).slice(0, 3);
   const topSkills = useMemo(
-    () => dedupeSkills(technologies.data?.length ? technologies.data : profile?.skills, 10),
+    () => dedupeSkills(technologies.data?.length ? technologies.data : profile?.skills, null),
     [technologies.data, profile?.skills],
   );
   const visibleSkills = showAllSkills ? topSkills : topSkills.slice(0, 8);
@@ -869,6 +902,7 @@ export function HomePage() {
   const heroRightTiles = ["MySQL", "Git", "MongoDB"];
   const person = socialSchema(profile, settings);
   const site = websiteSchema(settings);
+  const profService = professionalServiceSchema(settings, profile);
   const serviceSchema = (services.data || []).slice(0, 12).map((service) => ({
     "@context": "https://schema.org",
     "@type": "Service",
@@ -894,7 +928,7 @@ export function HomePage() {
         title={DEFAULT_SEO_TITLE}
         description={SITE_DESCRIPTION}
         imageId={profile?.profileImageId}
-        jsonLd={[person, site, ...serviceSchema].filter(Boolean)}
+        jsonLd={[person, site, profService, ...serviceSchema].filter(Boolean)}
       />
       <main>
         {/* Hero */}
@@ -913,10 +947,23 @@ export function HomePage() {
               <p className="mt-5 max-w-xl text-base leading-7 text-[#404040] sm:text-lg">
                 I build business websites, admin panels and booking or ordering systems for small businesses and startups.
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                {/* Fix: removed redundant rounded-full/px-7 overrides now handled by PublicButton defaults. */}
-                <PublicButton as={Link} to="/quote" size="lg">
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <PublicButton
+                  as={Link}
+                  to="/quote"
+                  size="lg"
+                  onClick={() => trackConversionEvent("CTA_CLICK", { label: "hero_quote" })}
+                >
                   Get a free quote <ArrowUpRight size={18} aria-hidden="true" />
+                </PublicButton>
+                <PublicButton
+                  as={Link}
+                  to="/portfolio"
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => trackConversionEvent("CTA_CLICK", { label: "hero_view_work" })}
+                >
+                  View My Work <ArrowRight size={17} aria-hidden="true" />
                 </PublicButton>
                 <PublicButton
                   as="a"
@@ -925,6 +972,7 @@ export function HomePage() {
                   rel="noopener noreferrer"
                   variant="secondary"
                   size="lg"
+                  onClick={() => trackConversionEvent("WHATSAPP_CLICK", { label: "hero_whatsapp" })}
                 >
                   <WhatsAppBadgeIcon className="size-5 text-[#16a34a]" /> WhatsApp me
                 </PublicButton>
@@ -945,7 +993,7 @@ export function HomePage() {
               {/* Glowing organic blob */}
               <div
                 aria-hidden="true"
-                className="hero-blob-glow pointer-events-none absolute bottom-4 left-1/2 h-[370px] w-[370px] -translate-x-1/2 rounded-full blur-2xl sm:h-[430px] sm:w-[430px]"
+                className="hero-blob-glow pointer-events-none absolute bottom-4 left-1/2 h-[min(370px,95vw)] w-[min(370px,95vw)] -translate-x-1/2 rounded-full blur-2xl sm:h-[430px] sm:w-[430px]"
               />
               <div
                 aria-hidden="true"
@@ -994,19 +1042,6 @@ export function HomePage() {
               </div>
             </div>
           </div>
-
-          {/* Mobile tech strip */}
-          <div className="mx-auto grid max-w-7xl grid-cols-3 gap-2.5 px-5 pb-8 sm:hidden">
-            {[...heroLeftTiles, ...heroRightTiles].map((label) => (
-              <div
-                key={label}
-                className="flex flex-col items-center gap-1.5 rounded-xl border border-black/15 bg-white/95 p-2.5"
-              >
-                <TechIcon name={label} className="size-6" />
-                <span className="text-xs font-medium text-[#111111]">{label}</span>
-              </div>
-            ))}
-          </div>
         </section>
 
         {/* Band 2: My Skills card + About Me + 3 truthful highlights */}
@@ -1047,6 +1082,7 @@ export function HomePage() {
                     <PublicButton
                       type="button"
                       size="sm"
+                      aria-expanded={showAllSkills}
                       onClick={() => setShowAllSkills((open) => !open)}
                     >
                       {showAllSkills ? "Show Fewer Skills" : "View All Skills"}{" "}
@@ -1190,22 +1226,21 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 3 Projects */}
-        <section className="scroll-mt-24 border-b border-[var(--color-rule)] bg-[#f6f6f6]">
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
-            <ScrollReveal>
-              <PublicSectionHeading
-                eyebrow="Selected work"
-                title="Recent projects"
-                description="Web applications and demo projects I have built."
-                linkTo="/portfolio"
-                linkLabel="See all projects"
-              />
-            </ScrollReveal>
-            <QueryState query={projects} label="projects" />
-            {!projects.isPending &&
-              !projects.isError &&
-              (projectItems.length ? (
+        {/* 3 Projects (hide section when there are none) */}
+        {(projects.isPending || projectItems.length > 0) && (
+          <section className="scroll-mt-24 border-b border-[var(--color-rule)] bg-[#f6f6f6]">
+            <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+              <ScrollReveal>
+                <PublicSectionHeading
+                  eyebrow="Selected work"
+                  title="Recent projects"
+                  description="Web applications and demo projects I have built."
+                  linkTo="/portfolio"
+                  linkLabel="See all projects"
+                />
+              </ScrollReveal>
+              <QueryState query={projects} label="projects" />
+              {!projects.isPending && !projects.isError && projectItems.length > 0 && (
                 <div className="grid items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {projectItems.map((project, index) => (
                     <ScrollReveal key={project.id} delayMs={index * 60} className="h-full">
@@ -1213,14 +1248,10 @@ export function HomePage() {
                     </ScrollReveal>
                   ))}
                 </div>
-              ) : (
-                <EmptyState
-                  title="Projects are being prepared"
-                  description="Published work will appear here."
-                />
-              ))}
-          </div>
-        </section>
+              )}
+            </div>
+          </section>
+        )}
 
         {SHOW_REVIEWS && validTestimonials.length > 0 && (
           <section className="border-b border-[var(--color-rule)] bg-[#f4f4f4]">
@@ -1245,6 +1276,91 @@ export function HomePage() {
             </div>
           </section>
         )}
+
+        {/* Professional Experience & Process (Verified) */}
+        <section className="border-b border-[var(--color-rule)] bg-white">
+          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+            <ScrollReveal>
+              <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+                <div>
+                  <PublicSectionHeading
+                    eyebrow="Career"
+                    title="Professional experience"
+                    description="Verified full-time engineering role and structured Full Stack Java training."
+                    linkTo="/resume"
+                    linkLabel="View full resume"
+                  />
+                  <div className="space-y-4">
+                    {VERIFIED_EXPERIENCE.map((exp) => (
+                      <article
+                        key={exp.id}
+                        className="rounded-2xl border border-black/12 bg-[#f6f6f6] p-6"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-white">
+                              <Briefcase size={18} aria-hidden="true" />
+                            </span>
+                            <div>
+                              <h3 className="text-base font-semibold text-black">
+                                {exp.roleTitle}
+                              </h3>
+                              <p className="text-sm font-medium text-[#404040]">
+                                {exp.company}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="rounded-full border border-black/15 bg-white px-3 py-0.5 text-xs font-medium text-[#404040]">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <p className="mt-3 text-sm leading-6 text-[#525252]">
+                          {exp.description}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <PublicSectionHeading
+                    eyebrow="Workflow"
+                    title="How we work together"
+                    description="Simple milestones from first conversation to launch and handover."
+                  />
+                  <ol className="grid gap-3 sm:grid-cols-2">
+                    {SERVICE_PROCESS_STEPS.map((step, index) => (
+                      <li
+                        key={step}
+                        className="flex items-center gap-3 rounded-2xl border border-black/12 bg-[#f6f6f6] p-4"
+                      >
+                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-xs font-semibold text-white">
+                          0{index + 1}
+                        </span>
+                        <span className="text-sm font-semibold text-black">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="mt-5 grid gap-2.5">
+                    {SERVICE_FAQS.slice(0, 2).map((faq) => (
+                      <details
+                        key={faq.question}
+                        className="group rounded-xl border border-black/12 bg-white px-4 py-3"
+                      >
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-black marker:content-none">
+                          <span>{faq.question}</span>
+                          <ChevronDown size={15} className="shrink-0 transition-transform group-open:rotate-180" />
+                        </summary>
+                        <p className="mt-2 border-t border-black/12 pt-2 text-sm leading-6 text-[#525252]">
+                          {faq.answer}
+                        </p>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
 
         {/* Closing CTA banner */}
         <section className="bg-white">
@@ -1358,7 +1474,7 @@ export function AboutPage() {
   const projectsQuery = usePublicQuery("portfolio", "/public/portfolio");
   const showcaseProjects = (projectsQuery.data || []).slice(0, 3);
   const whatsappUrl = resolveWhatsAppUrl(profile);
-  const contactEmail = settings?.contactEmail || profile?.email || "";
+  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
   const photoId = profile?.profileImageId || "/profile.jpg";
   const crumbs = [
     { name: "Home", path: "/" },
@@ -1557,20 +1673,20 @@ export function AboutPage() {
           </section>
         </ScrollReveal>
 
-        {/* Project cards: 3 (hide image area when no screenshot exists) */}
-        <section>
-          <ScrollReveal>
-            <SectionHeading
-              title="See what I've built"
-              linkTo="/portfolio"
-              linkLabel="View my work"
-              headingClassName="text-[30px] font-semibold leading-tight tracking-tight text-black"
-              linkClassName="text-base"
-            />
-          </ScrollReveal>
-          <QueryState query={projectsQuery} label="projects" />
-          {!projectsQuery.isPending && !projectsQuery.isError && (
-            showcaseProjects.length > 0 ? (
+        {/* Project cards: 3 (hide section when there are none) */}
+        {(projectsQuery.isPending || showcaseProjects.length > 0) && (
+          <section>
+            <ScrollReveal>
+              <SectionHeading
+                title="See what I've built"
+                linkTo="/portfolio"
+                linkLabel="View my work"
+                headingClassName="text-[30px] font-semibold leading-tight tracking-tight text-black"
+                linkClassName="text-base"
+              />
+            </ScrollReveal>
+            <QueryState query={projectsQuery} label="projects" />
+            {!projectsQuery.isPending && !projectsQuery.isError && showcaseProjects.length > 0 && (
               <div className="grid gap-5 md:grid-cols-3">
                 {showcaseProjects.map((project, index) => {
                   const screenshotId =
@@ -1626,13 +1742,127 @@ export function AboutPage() {
                   );
                 })}
               </div>
-            ) : (
-              <EmptyState
-                title="Projects are being prepared"
-                description="Visit the Work page to check published projects."
-              />
-            )
-          )}
+            )}
+          </section>
+        )}
+
+        {/* Verified Experience, Education, Training & Skills */}
+        <section className="grid gap-6 lg:grid-cols-3">
+          <ScrollReveal className="h-full">
+            <div className="h-full rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)]">
+              <div className="flex items-center gap-2.5">
+                <Briefcase size={18} className="text-black" aria-hidden="true" />
+                <h2 className="text-lg font-semibold text-black">Experience</h2>
+              </div>
+              {VERIFIED_EXPERIENCE.map((exp) => (
+                <div key={exp.id} className="mt-4 space-y-1">
+                  <p className="text-base font-semibold text-black">{exp.roleTitle}</p>
+                  <p className="text-sm font-medium text-[#404040]">{exp.company}</p>
+                  <p className="text-xs text-[#525252]">{exp.period}</p>
+                  <p className="pt-1 text-sm leading-6 text-[#525252]">{exp.description}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delayMs={60} className="h-full">
+            <div className="h-full rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)]">
+              <div className="flex items-center gap-2.5">
+                <GraduationCap size={18} className="text-black" aria-hidden="true" />
+                <h2 className="text-lg font-semibold text-black">Education</h2>
+              </div>
+              {VERIFIED_EDUCATION.map((edu) => (
+                <div key={edu.id} className="mt-4 space-y-1">
+                  <p className="text-base font-semibold text-black">{edu.degree}</p>
+                  <p className="text-sm font-medium text-[#404040]">{edu.institution}</p>
+                  <p className="text-xs text-[#525252]">{edu.period}</p>
+                  <p className="pt-1 text-sm leading-6 text-[#525252]">{edu.description}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
+          <ScrollReveal delayMs={120} className="h-full">
+            <div className="h-full rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)]">
+              <div className="flex items-center gap-2.5">
+                <FileText size={18} className="text-black" aria-hidden="true" />
+                <h2 className="text-lg font-semibold text-black">Training</h2>
+              </div>
+              {VERIFIED_TRAINING.map((trn) => (
+                <div key={trn.id} className="mt-4 space-y-1">
+                  <p className="text-base font-semibold text-black">{trn.program}</p>
+                  <p className="text-sm font-medium text-[#404040]">{trn.institution}</p>
+                  <p className="pt-1 text-sm leading-6 text-[#525252]">{trn.description}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollReveal>
+        </section>
+
+        <section>
+          <ScrollReveal>
+            <SectionHeading
+              title="Technical skills"
+              linkTo="/resume"
+              linkLabel="View resume page"
+              headingClassName="text-[28px] font-semibold leading-tight tracking-tight text-black"
+            />
+          </ScrollReveal>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VERIFIED_SKILL_GROUPS.map((group) => (
+              <div
+                key={group.category}
+                className="rounded-2xl border border-black/12 bg-white p-5 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.12)]"
+              >
+                <h3 className="text-sm font-semibold text-black">{group.category}</h3>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {group.items.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-lg border border-black/12 bg-[#f2f2f2] px-2.5 py-1 text-xs font-medium text-[#404040]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Engineering Principles */}
+        <section>
+          <ScrollReveal>
+            <SectionHeading
+              title="Engineering principles"
+              headingClassName="text-[28px] font-semibold leading-tight tracking-tight text-black"
+            />
+          </ScrollReveal>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                title: "Clean Architecture",
+                description:
+                  "Modular React components, layered REST APIs, and normalized schemas that stay easy to extend.",
+              },
+              {
+                title: "Security-First",
+                description:
+                  "Server-side validation, strong auth, sanitized output, rate limiting, and least-privilege access.",
+              },
+              {
+                title: "Clear Communication",
+                description:
+                  "Written scope before coding, working milestone demos, and straightforward handover.",
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.12)]"
+              >
+                <h3 className="text-base font-semibold text-black">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#525252]">{item.description}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Closing banner */}
@@ -1658,20 +1888,31 @@ function getServiceIcon(service) {
   if (service?.iconKey === "layout-dashboard") return LayoutDashboard;
   if (service?.iconKey === "calendar-check") return CalendarCheck;
   if (service?.iconKey === "server") return Server;
+  if (service?.iconKey === "layers") return Layers;
+  if (service?.iconKey === "code") return Code2;
+  if (service?.iconKey === "shopping-bag") return ShoppingBag;
+  if (service?.iconKey === "database") return Database;
+  if (service?.iconKey === "wrench") return Wrench;
   const text = `${service?.slug || ""} ${service?.title || ""}`.toLowerCase();
   if (text.includes("booking") || text.includes("order")) return CalendarCheck;
   if (text.includes("admin") || text.includes("management")) return LayoutDashboard;
   if (text.includes("api") || text.includes("backend")) return Server;
+  if (text.includes("commerce") || text.includes("shop")) return ShoppingBag;
+  if (text.includes("database") || text.includes("sql")) return Database;
+  if (text.includes("maintenance") || text.includes("bug")) return Wrench;
   return Globe;
 }
 
 export function ServicesPage() {
-  const settings = usePublicSettings();
+  const { settings, profile } = useOutletContext() || {};
+  const primaryServices = SERVICE_CATALOG.filter((s) => s.featured);
+  const specializedServices = SERVICE_CATALOG.filter((s) => !s.featured);
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Services", path: "/services" },
   ];
   const breadcrumbs = breadcrumbSchema(crumbs, settings);
+  const profService = professionalServiceSchema(settings, profile);
   const serviceListSchema = SERVICE_CATALOG.map((item) => ({
     "@context": "https://schema.org",
     "@type": "Service",
@@ -1680,12 +1921,68 @@ export function ServicesPage() {
     url: `${siteOrigin(settings).replace(/\/$/, "")}/services/${item.slug}`,
   }));
 
+  const renderServiceCard = (service, index, ctaLabel = "Discuss your project") => {
+    const Icon = getServiceIcon(service);
+    const accent = SERVICE_CARD_ACCENTS[index % SERVICE_CARD_ACCENTS.length];
+    return (
+      <ScrollReveal key={service.id} delayMs={Math.min(index, 4) * 50} className="h-full">
+        <TiltCard>
+          <article
+            className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/12 bg-white p-5 shadow-[0_14px_32px_-18px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out motion-reduce:transition-none hover:-translate-y-1 hover:bg-[#ededed] ${accent.hoverBorder}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-60 transition-opacity duration-300 group-hover:opacity-100 ${accent.topBar}`}
+            />
+            <div className="flex items-start justify-between gap-3">
+              <span
+                className={`grid size-10 shrink-0 place-items-center rounded-xl transition-transform duration-300 motion-reduce:transition-none group-hover:scale-105 ${accent.iconWrap}`}
+              >
+                <Icon size={19} aria-hidden="true" />
+              </span>
+              <span className="font-mono text-xs font-medium text-[#666666]">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </div>
+            <h2 className="mt-4 text-base font-semibold leading-snug tracking-tight text-black">
+              {service.title}
+            </h2>
+            <p className="mt-1.5 text-sm leading-5 text-[#525252]">
+              {service.shortDescription}
+            </p>
+            <p className="mt-3.5 flex-1 text-xs leading-5 text-[#404040]">
+              <span className="font-semibold text-black">Includes:</span>{" "}
+              {service.includesText}
+            </p>
+            <div className="mt-4 flex flex-col items-center gap-2 pt-2">
+              <PublicButton
+                as={Link}
+                to="/quote"
+                size="xs"
+                className="w-full"
+                onClick={() => trackConversionEvent("CTA_CLICK", { label: `service_${service.slug}` })}
+              >
+                {ctaLabel} <ArrowUpRight size={14} />
+              </PublicButton>
+              <Link
+                to={`/services/${service.slug}`}
+                className={`text-xs font-medium transition-colors motion-reduce:transition-none ${accent.linkText}`}
+              >
+                View details →
+              </Link>
+            </div>
+          </article>
+        </TiltCard>
+      </ScrollReveal>
+    );
+  };
+
   return (
     <>
       <Seo
         title={`Services | ${SITE_NAME}`}
-        description="Websites and software that save you time and help customers reach you. Business websites, admin panels, booking/online ordering, and backend API help."
-        jsonLd={[breadcrumbs, ...serviceListSchema].filter(Boolean)}
+        description="Full stack web development, Java & Spring Boot, React frontends, REST APIs, admin panels, e-commerce, database design, and maintenance services by Eknath Changade."
+        jsonLd={[breadcrumbs, profService, ...serviceListSchema].filter(Boolean)}
       />
       <PageShell className="space-y-16 sm:space-y-20">
         <section>
@@ -1694,65 +1991,28 @@ export function ServicesPage() {
             description="Websites and software that save you time and help customers reach you."
           />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SERVICE_CATALOG.map((service, index) => {
-              const Icon = getServiceIcon(service);
-              const accent = SERVICE_CARD_ACCENTS[index % SERVICE_CARD_ACCENTS.length];
-              return (
-                <ScrollReveal key={service.id} delayMs={index * 60} className="h-full">
-                  <TiltCard>
-                    <article
-                      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/12 bg-white p-5 shadow-[0_14px_32px_-18px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out motion-reduce:transition-none hover:-translate-y-1 hover:bg-[#ededed] ${accent.hoverBorder}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-60 transition-opacity duration-300 group-hover:opacity-100 ${accent.topBar}`}
-                      />
-                      <div className="flex items-start justify-between gap-3">
-                        <span
-                          className={`grid size-10 shrink-0 place-items-center rounded-xl transition-transform duration-300 motion-reduce:transition-none group-hover:scale-105 ${accent.iconWrap}`}
-                        >
-                          <Icon size={19} aria-hidden="true" />
-                        </span>
-                        <span className="font-mono text-xs font-medium text-[#666666]">
-                          0{index + 1}
-                        </span>
-                      </div>
-                      <h2 className="mt-4 text-base font-semibold leading-snug tracking-tight text-black">
-                        {service.title}
-                      </h2>
-                      <p className="mt-1.5 text-sm leading-5 text-[#525252]">
-                        {service.shortDescription}
-                      </p>
-                      <p className="mt-3.5 flex-1 text-xs leading-5 text-[#404040]">
-                        <span className="font-semibold text-black">
-                          Includes:
-                        </span>{" "}
-                        {service.includesText}
-                      </p>
-                      <div className="mt-4 flex flex-col items-center gap-2 pt-2">
-                        {/* Fix: use explicit size="xs" instead of overriding size="sm" with px-4/text-xs. */}
-                        <PublicButton
-                          as={Link}
-                          to="/quote"
-                          size="xs"
-                          className="w-full"
-                        >
-                          Discuss your project <ArrowUpRight size={14} />
-                        </PublicButton>
-                        <Link
-                          to={`/services/${service.slug}`}
-                          className={`text-xs font-medium transition-colors motion-reduce:transition-none ${accent.linkText}`}
-                        >
-                          View details →
-                        </Link>
-                      </div>
-                    </article>
-                  </TiltCard>
-                </ScrollReveal>
-              );
-            })}
+            {primaryServices.map((service, index) =>
+              renderServiceCard(service, index, "Discuss your project"),
+            )}
           </div>
         </section>
+
+        {specializedServices.length > 0 && (
+          <section>
+            <ScrollReveal>
+              <SectionHeading
+                title="Specialized engineering services"
+                description="Targeted full-stack, backend, frontend, e-commerce, database, and maintenance engagements."
+                headingClassName="text-[26px] font-semibold tracking-tight text-black"
+              />
+            </ScrollReveal>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {specializedServices.map((service, idx) =>
+                renderServiceCard(service, primaryServices.length + idx, "Request a quote"),
+              )}
+            </div>
+          </section>
+        )}
 
         <ScrollReveal>
           <section>
@@ -1945,6 +2205,86 @@ export function ServiceDetailPage() {
                       <HtmlContent html={service.descriptionHtml} />
                     </section>
                   )}
+                  {Array.isArray(service.benefits) && service.benefits.length > 0 && (
+                    <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+                      <h2 className="text-xl font-semibold text-black">Business benefits</h2>
+                      <ul className="mt-3 space-y-2 text-base text-[#404040]">
+                        {service.benefits.map((b) => (
+                          <li key={b} className="flex items-start gap-2.5">
+                            <Check size={16} className="mt-1 shrink-0 text-[#16a34a]" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                  {Array.isArray(service.deliverables) && service.deliverables.length > 0 && (
+                    <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+                      <h2 className="text-xl font-semibold text-black">Deliverables</h2>
+                      <ul className="mt-3 grid gap-2 text-base text-[#404040] sm:grid-cols-2">
+                        {service.deliverables.map((d) => (
+                          <li key={d} className="flex items-start gap-2.5">
+                            <CheckCircle2 size={16} className="mt-1 shrink-0 text-[#16a34a]" />
+                            <span>{d}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                  {Array.isArray(service.technologies) && service.technologies.length > 0 && (
+                    <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+                      <h2 className="text-xl font-semibold text-black">Technologies</h2>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {service.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-lg border border-black/12 bg-[#f2f2f2] px-3 py-1 font-mono text-xs font-medium text-[#404040]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+                  {(service.timeline || (Array.isArray(service.requirements) && service.requirements.length > 0)) && (
+                    <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7 space-y-4">
+                      {service.timeline && (
+                        <div>
+                          <h2 className="text-lg font-semibold text-black">Estimated timeline</h2>
+                          <p className="mt-1.5 text-base text-[#404040]">{service.timeline}</p>
+                        </div>
+                      )}
+                      {Array.isArray(service.requirements) && service.requirements.length > 0 && (
+                        <div>
+                          <h2 className="text-lg font-semibold text-black">Project requirements</h2>
+                          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base text-[#404040]">
+                            {service.requirements.map((req) => (
+                              <li key={req}>{req}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </section>
+                  )}
+                  {Array.isArray(service.faqs) && service.faqs.length > 0 && (
+                    <section className="space-y-2.5">
+                      <h2 className="text-lg font-semibold text-black">Service FAQs</h2>
+                      {service.faqs.map((faq) => (
+                        <details
+                          key={faq.question}
+                          className="group rounded-xl border border-black/12 bg-white px-5 py-3.5"
+                        >
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium text-black marker:content-none">
+                            <span>{faq.question}</span>
+                            <ChevronDown size={15} className="shrink-0 transition-transform group-open:rotate-180" />
+                          </summary>
+                          <p className="mt-2 border-t border-black/12 pt-2 text-sm leading-6 text-[#525252]">
+                            {faq.answer}
+                          </p>
+                        </details>
+                      ))}
+                    </section>
+                  )}
                   <section className="rounded-2xl border border-[var(--color-rule)] bg-white p-6">
                     <h2 className="text-lg font-semibold text-black">
                       How it works
@@ -2006,6 +2346,42 @@ export function ServiceDetailPage() {
 export function PortfolioPage() {
   const settings = usePublicSettings();
   const query = usePublicQuery("portfolio", "/public/portfolio");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const projects = useMemo(
+    () => (Array.isArray(query.data) ? query.data : []),
+    [query.data],
+  );
+  const categories = useMemo(() => {
+    const unique = new Set(["All"]);
+    for (const p of projects) {
+      if (p?.projectType) unique.add(p.projectType);
+    }
+    return Array.from(unique);
+  }, [projects]);
+  const filteredProjects = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return projects.filter((p) => {
+      const catOk = activeCategory === "All" || p.projectType === activeCategory;
+      if (!catOk) return false;
+      if (!q) return true;
+      const haystack = [
+        p.title,
+        p.shortDescription,
+        p.projectType,
+        ...(p.technologies || []).map((t) => t.name),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [projects, searchTerm, activeCategory]);
+  const metaDescription = projects.length
+    ? `Explore demo and personal web projects by Eknath Changade, including ${projects
+        .slice(0, 3)
+        .map((p) => p.title)
+        .join(", ")}${projects.length > 3 ? ", and more" : ""}.`
+    : "Web application and demo projects built by Eknath Changade.";
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Portfolio", path: "/portfolio" },
@@ -2015,8 +2391,8 @@ export function PortfolioPage() {
   return (
     <>
       <Seo
-        title="Java Spring Boot & React Projects | Eknath Changade"
-        description="Explore full-stack Java and React projects by Eknath Changade, including Career Connect Portal, enterprise platforms, and REST API systems."
+        title="Projects & Work | Eknath Changade"
+        description={metaDescription}
         jsonLd={[breadcrumbs].filter(Boolean)}
       />
       <PageShell>
@@ -2024,16 +2400,69 @@ export function PortfolioPage() {
           title="My work"
           description="Projects I have built, what each one does, and the tools used."
         />
-        <div className="mt-10">
+        {projects.length > 0 && (
+          <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  aria-pressed={activeCategory === cat}
+                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
+                    activeCategory === cat
+                      ? "bg-black text-white"
+                      : "border border-black/15 bg-white text-[#404040] hover:border-black/40 hover:text-black"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <label className="relative block w-full md:max-w-xs">
+              <span className="sr-only">Search projects</span>
+              <Search
+                size={15}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#525252]"
+              />
+              <input
+                type="search"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search projects or tech…"
+                className="w-full rounded-full border border-black/15 bg-white py-2 pl-9 pr-4 text-sm text-black outline-none placeholder:text-[#737373] focus:border-black"
+              />
+            </label>
+          </div>
+        )}
+        <div className="mt-8">
           <QueryState query={query} label="portfolio" />
           {!query.isPending &&
             !query.isError &&
-            (query.data?.length ? (
+            (filteredProjects.length ? (
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {query.data.map((project) => (
+                {filteredProjects.map((project) => (
                   <ProjectCard key={project.id} project={project} />
                 ))}
               </div>
+            ) : projects.length > 0 ? (
+              <EmptyState
+                title="No matching projects"
+                description="Try clearing your search or selecting a different category."
+                action={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setActiveCategory("All");
+                    }}
+                    className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+                  >
+                    Reset filters
+                  </button>
+                }
+              />
             ) : (
               <EmptyState
                 title="No projects published yet"
@@ -2054,7 +2483,12 @@ export function PortfolioDetailPage() {
     `/public/portfolio/${encodeURIComponent(slug)}`,
     { enabled: Boolean(slug) },
   );
+  const allProjectsQuery = usePublicQuery("portfolio", "/public/portfolio");
   const project = query.data;
+  const relatedProjects = useMemo(() => {
+    const list = Array.isArray(allProjectsQuery.data) ? allProjectsQuery.data : [];
+    return list.filter((item) => item?.slug && item.slug !== slug).slice(0, 3);
+  }, [allProjectsQuery.data, slug]);
   const gallery = project?.images || [];
   const crumbs = [
     { name: "Home", path: "/" },
@@ -2074,10 +2508,10 @@ export function PortfolioDetailPage() {
         description: project.shortDescription,
         applicationCategory: "WebApplication",
         operatingSystem: "Web",
-        image:
-          project.coverMediaId && siteOrigin(settings)
-            ? `${siteOrigin(settings).replace(/\/$/, "")}/api/v1/public/media/${encodeURIComponent(project.coverMediaId)}`
-            : undefined,
+        image: resolveSeoImageUrl(
+          project.coverMediaId || "/profile.jpg",
+          siteOrigin(settings),
+        ),
         dateCreated: project.completedAt,
         url: `${siteOrigin(settings).replace(/\/$/, "")}/portfolio/${project.slug}`,
         author: { "@type": "Person", name: SITE_NAME },
@@ -2153,6 +2587,17 @@ export function PortfolioDetailPage() {
                     )}
                   </PublicButton>
                 )}
+                {project.githubUrl && project.githubUrl !== project.projectUrl && (
+                  <PublicButton
+                    as="a"
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                  >
+                    <GithubIcon className="size-4" /> Source code
+                  </PublicButton>
+                )}
                 <PublicButton as={Link} to="/quote" variant="secondary">
                   Request something similar <ArrowUpRight size={16} />
                 </PublicButton>
@@ -2217,6 +2662,30 @@ export function PortfolioDetailPage() {
                       </p>
                     )}
                   </section>
+
+                  {Array.isArray(project.responsibilities) && project.responsibilities.length > 0 && (
+                    <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-7">
+                      <h2 className="text-lg font-semibold tracking-tight text-black">
+                        My responsibilities
+                      </h2>
+                      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-base text-[#525252]">
+                        {project.responsibilities.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+
+                  {project.challenges && (
+                    <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-7">
+                      <h2 className="text-lg font-semibold tracking-tight text-black">
+                        Challenges &amp; solutions
+                      </h2>
+                      <p className="mt-3 text-base leading-7 text-[#525252]">
+                        {project.challenges}
+                      </p>
+                    </section>
+                  )}
 
                   <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-7">
                     <h2 className="text-lg font-semibold tracking-tight text-black">
@@ -2350,6 +2819,21 @@ export function PortfolioDetailPage() {
                   </div>
                 </aside>
               </div>
+              {relatedProjects.length > 0 && (
+                <section className="mt-14 border-t border-[var(--color-rule)] pt-10">
+                  <SectionHeading
+                    title="Related projects"
+                    linkTo="/portfolio"
+                    linkLabel="View all"
+                    headingClassName="text-[24px] font-semibold tracking-tight text-black"
+                  />
+                  <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                    {relatedProjects.map((item) => (
+                      <ProjectCard key={item.id} project={item} />
+                    ))}
+                  </div>
+                </section>
+              )}
             </article>
           ) : (
             <EmptyState
@@ -2403,6 +2887,15 @@ export function PricingPublicPage() {
   };
 
   const packages = query.data || [];
+  const hasPricedPackages = packages.some(
+    (pkg) =>
+      pkg?.customQuote ||
+      (Array.isArray(pkg?.prices) &&
+        pkg.prices.some((p) => p?.amount !== null && p?.amount !== undefined)),
+  );
+  if (!query.isPending && !query.isError && !hasPricedPackages) {
+    return <Navigate to="/" replace />;
+  }
   const gridCols =
     packages.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
 
@@ -2521,7 +3014,13 @@ export function PricingPublicPage() {
                                 Ask for pricing
                               </p>
                               <p className="mt-1 text-sm text-[#525252]">
-                                {currency} pricing is not listed
+                                {currency} pricing is not listed.{" "}
+                                <Link
+                                  to="/quote"
+                                  className="font-medium text-[var(--color-accent)] underline underline-offset-2"
+                                >
+                                  Request {currency} quote
+                                </Link>
                               </p>
                             </>
                           )}
@@ -2590,6 +3089,71 @@ export function PricingPublicPage() {
                 <p className="mt-6 text-center text-sm text-[var(--color-muted)]">
                   Timeline and payment terms are confirmed in your quote.
                 </p>
+
+                {/* Package comparison table (responsive horizontal scroll on narrow screens) */}
+                <section className="mt-14">
+                  <h2 className="mb-5 text-2xl font-semibold tracking-tight text-black">
+                    Compare packages
+                  </h2>
+                  <div className="overflow-x-auto rounded-2xl border border-black/12 bg-white shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)]">
+                    <table className="w-full min-w-[600px] text-left text-sm">
+                      <thead className="border-b border-black/12 bg-[#f6f6f6]">
+                        <tr>
+                          <th className="px-5 py-3.5 font-semibold text-black">Package</th>
+                          <th className="px-5 py-3.5 font-semibold text-black">Starting ({currency})</th>
+                          <th className="px-5 py-3.5 font-semibold text-black">Revisions</th>
+                          <th className="px-5 py-3.5 font-semibold text-black">Best for</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-black/10">
+                        {packages.map((item) => {
+                          const p = item.prices?.find((e) => e.currency === currency);
+                          const meta = extractPackageMeta(item);
+                          return (
+                            <tr key={item.id}>
+                              <td className="px-5 py-3.5 font-medium text-black">
+                                {formatPackageTitle(item)}
+                              </td>
+                              <td className="px-5 py-3.5 font-mono text-[#404040]">
+                                {item.customQuote
+                                  ? "Custom"
+                                  : p
+                                    ? formatAmount(p.amount, currency)
+                                    : "Ask for quote"}
+                              </td>
+                              <td className="px-5 py-3.5 text-[#404040]">
+                                {meta.revisions === "Confirmed with quote" ? "—" : meta.revisions}
+                              </td>
+                              <td className="px-5 py-3.5 text-[#525252]">
+                                {item.summary}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                {/* Maintenance & Technical Support (quotation-based — no invented price) */}
+                <section className="mt-10 rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-8">
+                  <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                    <div className="max-w-2xl">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-[#f2f2f2] px-3 py-0.5 text-xs font-medium text-[#404040]">
+                        <Wrench size={12} aria-hidden="true" /> Quotation-based
+                      </span>
+                      <h2 className="mt-3 text-xl font-semibold text-black">
+                        Maintenance &amp; Technical Support
+                      </h2>
+                      <p className="mt-2 text-sm leading-6 text-[#525252]">
+                        Bug fixes, security updates, dependency maintenance, performance checks, and technical support scoped to your existing React or Spring Boot application.
+                      </p>
+                    </div>
+                    <PublicButton as={Link} to="/quote" variant="secondary" className="w-fit shrink-0">
+                      Request maintenance quote <ArrowUpRight size={16} />
+                    </PublicButton>
+                  </div>
+                </section>
               </>
             ) : (
               <EmptyState
@@ -2814,12 +3378,12 @@ export function BlogDetailPage() {
         author: {
           "@type": "Person",
           name: "Eknath Changade",
-          url: siteOrigin(settings) || "https://websiteown-frontend.vercel.app",
+          url: siteOrigin(settings) || DEFAULT_SITE_URL,
         },
-        image:
-          post.coverMediaId && siteOrigin(settings)
-            ? `${siteOrigin(settings).replace(/\/$/, "")}/api/v1/public/media/${encodeURIComponent(post.coverMediaId)}`
-            : undefined,
+        image: resolveSeoImageUrl(
+          post.coverMediaId || "/profile.jpg",
+          siteOrigin(settings),
+        ),
         mainEntityOfPage: `${siteOrigin(settings).replace(/\/$/, "")}/blog/${post.slug}`,
       }
     : null;
@@ -3068,9 +3632,13 @@ const contactSchema = z.object({
 });
 
 const quoteSchema = contactSchema.extend({
+  projectTitle: z.string().trim().max(200).optional().or(z.literal("")),
   projectType: z.string().trim().min(2, "Choose or enter a project type."),
+  requiredFeatures: z.string().trim().max(2000).optional().or(z.literal("")),
+  budgetRange: z.string().trim().max(120).optional().or(z.literal("")),
   budgetAmount: z.number().nonnegative("Budget cannot be negative.").optional(),
   currency: z.enum(["INR", "USD"]),
+  expectedStartDate: z.string().optional(),
   expectedCompletionDate: z.string().optional(),
   attachments: z
     .custom((files) => {
@@ -3092,6 +3660,14 @@ const quoteSchema = contactSchema.extend({
     }, "Use up to 5 PNG, JPEG, GIF, WebP, or PDF files. Images can be up to 5 MB; PDFs can be up to 10 MB.")
     .optional(),
 });
+
+const QUOTE_STEPS = [
+  { id: 0, label: "Client Details", fields: ["name", "email", "phone", "company"] },
+  { id: 1, label: "Project Details", fields: ["projectTitle", "projectType", "message", "requiredFeatures"] },
+  { id: 2, label: "Budget & Timeline", fields: ["budgetRange", "budgetAmount", "currency", "expectedStartDate", "expectedCompletionDate"] },
+  { id: 3, label: "Attachments", fields: ["attachments"] },
+  { id: 4, label: "Review & Submit", fields: [] },
+];
 
 function FormField({
   label,
@@ -3118,7 +3694,7 @@ function FormField({
           error ? `${id}-error` : hint ? `${id}-hint` : undefined
         }
         // Fix: styled file upload button cleanly and kept 16px text size on all form fields.
-        className={`w-full rounded-xl border bg-white px-4 py-3 text-base text-black outline-none placeholder:text-[#737373] transition-colors motion-reduce:transition-none file:mr-3 file:rounded-full file:border-0 file:bg-black file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-[#262626] focus:border-black focus-visible:outline-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`w-full min-w-0 max-w-full rounded-xl border bg-white px-4 py-3 text-base text-black outline-none placeholder:text-[#737373] transition-colors motion-reduce:transition-none file:mr-3 file:rounded-full file:border-0 file:bg-black file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-[#262626] focus:border-black focus-visible:outline-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-50 ${
           error
             ? "border-[var(--color-bad)] focus:border-[var(--color-bad)] focus-visible:outline-[var(--color-bad)]"
             : "border-[var(--color-rule)]"
@@ -3200,6 +3776,7 @@ function InquiryForm({ quote = false }) {
   const [turnstileToken, setTurnstileToken] = useState("");
   const [captchaLoadError, setCaptchaLoadError] = useState(false);
   const [captchaReset, setCaptchaReset] = useState(0);
+  const [step, setStep] = useState(0);
   const receiveToken = useCallback((token) => {
     setTurnstileToken(token);
     setCaptchaLoadError(false);
@@ -3212,6 +3789,8 @@ function InquiryForm({ quote = false }) {
     register,
     handleSubmit,
     reset,
+    trigger,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(quote ? quoteSchema : contactSchema),
@@ -3222,13 +3801,22 @@ function InquiryForm({ quote = false }) {
       phone: "",
       company: "",
       message: "",
+      projectTitle: "",
       projectType: "",
+      requiredFeatures: "",
+      budgetRange: "",
       budgetAmount: undefined,
       currency: settings?.defaultCurrency === "USD" ? "USD" : "INR",
+      expectedStartDate: "",
       expectedCompletionDate: "",
       website: "",
     },
   });
+  const handleNextStep = async () => {
+    const fields = QUOTE_STEPS[step]?.fields || [];
+    const valid = fields.length === 0 ? true : await trigger(fields);
+    if (valid) setStep((s) => Math.min(QUOTE_STEPS.length - 1, s + 1));
+  };
   const onSubmit = async (values) => {
     setFormError("");
     if (config.isError) {
@@ -3252,9 +3840,14 @@ function InquiryForm({ quote = false }) {
     payload.append("turnstileToken", turnstileToken);
     if (quote) {
       payload.append("projectType", values.projectType);
+      if (values.projectTitle) payload.append("projectTitle", values.projectTitle);
+      if (values.requiredFeatures) payload.append("requiredFeatures", values.requiredFeatures);
+      if (values.budgetRange) payload.append("budgetRange", values.budgetRange);
       payload.append("currency", values.currency);
       if (values.budgetAmount !== undefined)
         payload.append("budgetAmount", String(values.budgetAmount));
+      if (values.expectedStartDate)
+        payload.append("expectedStartDate", values.expectedStartDate);
       if (values.expectedCompletionDate)
         payload.append("expectedCompletionDate", values.expectedCompletionDate);
       for (const file of Array.from(values.attachments || []))
@@ -3265,8 +3858,12 @@ function InquiryForm({ quote = false }) {
         `/public/inquiries/${quote ? "quote" : "contact"}`,
         payload,
       );
+      trackConversionEvent(quote ? "QUOTE_SUBMIT" : "CONTACT_SUBMIT", {
+        label: quote ? values.projectType : "contact",
+      });
       setReceipt(data.data);
       reset();
+      setStep(0);
       setTurnstileToken("");
       setCaptchaReset((value) => value + 1);
     } catch (error) {
@@ -3285,9 +3882,43 @@ function InquiryForm({ quote = false }) {
   const phone = register("phone");
   const company = register("company");
   const message = register("message");
+  const showStep = (idx) => !quote || step === idx;
+  const reviewValues = quote && step === 4 ? getValues() : null;
 
   return (
-    <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      {quote && (
+        <div className="space-y-3" aria-label="Quote form progress">
+          <div className="flex items-center justify-between text-xs font-medium text-[#525252]">
+            <span>
+              Step {step + 1} of {QUOTE_STEPS.length}: {QUOTE_STEPS[step].label}
+            </span>
+            <span>{Math.round(((step + 1) / QUOTE_STEPS.length) * 100)}%</span>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuenow={step + 1}
+            aria-valuemin={1}
+            aria-valuemax={QUOTE_STEPS.length}
+            aria-label={`Step ${step + 1} of ${QUOTE_STEPS.length}`}
+            className="grid grid-cols-5 gap-1.5"
+          >
+            {QUOTE_STEPS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                disabled={s.id > step}
+                onClick={() => s.id <= step && setStep(s.id)}
+                title={s.label}
+                aria-label={`Go to step ${s.id + 1}: ${s.label}`}
+                className={`h-2 rounded-full transition-colors disabled:cursor-default ${
+                  s.id <= step ? "bg-black" : "bg-[#e5e5e5]"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
       {receipt && (
         <div
           role="status"
@@ -3321,48 +3952,102 @@ function InquiryForm({ quote = false }) {
           {...register("website")}
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label="Your name"
-          error={errors.name?.message}
-          autoComplete="name"
-          placeholder="Name"
-          {...name}
-        />
-        <FormField
-          label="Email address"
-          type="email"
-          error={errors.email?.message}
-          autoComplete="email"
-          placeholder="you@example.com"
-          {...email}
-        />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          label="Phone (optional)"
-          type="tel"
-          error={errors.phone?.message}
-          autoComplete="tel"
-          placeholder="+91…"
-          {...phone}
-        />
-        <FormField
-          label="Company (optional)"
-          error={errors.company?.message}
-          autoComplete="organization"
-          placeholder="Company or team"
-          {...company}
-        />
-      </div>
-      {quote && (
+
+      {/* Step 1: Client Details (always visible on Contact form) */}
+      <div className={showStep(0) ? "space-y-4" : "hidden"}>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField
-            label="Project type"
-            error={errors.projectType?.message}
-            placeholder="Website, platform, integration…"
-            {...register("projectType")}
+            label="Your name"
+            error={errors.name?.message}
+            autoComplete="name"
+            placeholder="Name"
+            {...name}
           />
+          <FormField
+            label="Email address"
+            type="email"
+            error={errors.email?.message}
+            autoComplete="email"
+            placeholder="you@example.com"
+            {...email}
+          />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField
+            label="Phone (optional)"
+            type="tel"
+            error={errors.phone?.message}
+            autoComplete="tel"
+            placeholder="+91…"
+            {...phone}
+          />
+          <FormField
+            label="Company (optional)"
+            error={errors.company?.message}
+            autoComplete="organization"
+            placeholder="Company or team"
+            {...company}
+          />
+        </div>
+      </div>
+
+      {/* Step 2: Project Details (message visible on Contact form) */}
+      <div className={!quote || step === 1 ? "space-y-4" : "hidden"}>
+        {quote && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField
+              label="Project title (optional)"
+              error={errors.projectTitle?.message}
+              placeholder="e.g., Clinic booking portal"
+              {...register("projectTitle")}
+            />
+            <FormField
+              label="Project category"
+              error={errors.projectType?.message}
+              placeholder="Website, admin panel, API…"
+              {...register("projectType")}
+            />
+          </div>
+        )}
+        <FormField
+          label={quote ? "Project details" : "How can I help?"}
+          as="textarea"
+          rows={5}
+          error={errors.message?.message}
+          placeholder={
+            quote
+              ? "What are you hoping to build, and what would success look like?"
+              : "Share a little about what you have in mind…"
+          }
+          {...message}
+        />
+        {quote && (
+          <FormField
+            label="Required features (optional)"
+            as="textarea"
+            rows={3}
+            error={errors.requiredFeatures?.message}
+            placeholder="Login, dashboard, booking form, reports, REST API…"
+            {...register("requiredFeatures")}
+          />
+        )}
+      </div>
+
+      {/* Step 3: Budget & Timeline (Quote only) */}
+      {quote && (
+        <div className={step === 2 ? "grid gap-4 sm:grid-cols-2" : "hidden"}>
+          <FormField
+            label="Budget range (optional)"
+            as="select"
+            error={errors.budgetRange?.message}
+            {...register("budgetRange")}
+          >
+            <option value="">Select a range (optional)</option>
+            <option value="Under ₹15,000 / $200">Under ₹15,000 / $200</option>
+            <option value="₹15,000 – ₹35,000 / $200 – $500">₹15,000 – ₹35,000 / $200 – $500</option>
+            <option value="₹35,000 – ₹75,000 / $500 – $1,000">₹35,000 – ₹75,000 / $500 – $1,000</option>
+            <option value="₹75,000+ / $1,000+">₹75,000+ / $1,000+</option>
+          </FormField>
           <FormField
             label="Budget amount (optional)"
             type="number"
@@ -3384,37 +4069,114 @@ function InquiryForm({ quote = false }) {
             <option value="USD">USD (US dollar)</option>
           </FormField>
           <FormField
-            label="Expected completion (optional)"
+            label="Expected start date (optional)"
+            type="date"
+            error={errors.expectedStartDate?.message}
+            {...register("expectedStartDate")}
+          />
+          <FormField
+            label="Project deadline (optional)"
             type="date"
             error={errors.expectedCompletionDate?.message}
             {...register("expectedCompletionDate")}
           />
         </div>
       )}
-      <FormField
-        label={quote ? "Project details" : "How can I help?"}
-        as="textarea"
-        rows={5}
-        error={errors.message?.message}
-        placeholder={
-          quote
-            ? "What are you hoping to build, and what would success look like?"
-            : "Share a little about what you have in mind…"
-        }
-        {...message}
-      />
+
+      {/* Step 4: Attachments (Quote only) */}
       {quote && (
-        <FormField
-          label="Attachments (optional)"
-          type="file"
-          multiple
-          accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
-          hint="Up to 5 files. Images up to 5 MB; PDFs up to 10 MB each."
-          error={errors.attachments?.message}
-          {...register("attachments")}
-        />
+        <div className={step === 3 ? "space-y-4" : "hidden"}>
+          <FormField
+            label="Attachments (optional)"
+            type="file"
+            multiple
+            accept="image/png,image/jpeg,image/gif,image/webp,application/pdf"
+            hint="Up to 5 files. Images up to 5 MB; PDFs up to 10 MB each."
+            error={errors.attachments?.message}
+            {...register("attachments")}
+          />
+        </div>
       )}
-      {config.data?.turnstileEnabled && (
+
+      {/* Step 5: Review & Submit (Quote only) */}
+      {quote && step === 4 && reviewValues && (
+        <div className="space-y-3 rounded-2xl border border-black/12 bg-[#f6f6f6] p-5 text-sm">
+          <h3 className="text-base font-semibold text-black">Review your request</h3>
+          <dl className="grid gap-2.5 sm:grid-cols-2">
+            <div>
+              <dt className="text-xs text-[#525252]">Name</dt>
+              <dd className="font-medium text-black">{reviewValues.name || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#525252]">Email</dt>
+              <dd className="break-all font-medium text-black">{reviewValues.email || "—"}</dd>
+            </div>
+            {reviewValues.phone && (
+              <div>
+                <dt className="text-xs text-[#525252]">Phone</dt>
+                <dd className="font-medium text-black">{reviewValues.phone}</dd>
+              </div>
+            )}
+            {reviewValues.company && (
+              <div>
+                <dt className="text-xs text-[#525252]">Company</dt>
+                <dd className="font-medium text-black">{reviewValues.company}</dd>
+              </div>
+            )}
+            {reviewValues.projectTitle && (
+              <div>
+                <dt className="text-xs text-[#525252]">Project title</dt>
+                <dd className="font-medium text-black">{reviewValues.projectTitle}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-xs text-[#525252]">Project category</dt>
+              <dd className="font-medium text-black">{reviewValues.projectType || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-[#525252]">Currency / Budget</dt>
+              <dd className="font-medium text-black">
+                {reviewValues.currency}
+                {reviewValues.budgetRange ? ` · ${reviewValues.budgetRange}` : ""}
+                {reviewValues.budgetAmount ? ` (${reviewValues.budgetAmount})` : ""}
+              </dd>
+            </div>
+            {(reviewValues.expectedStartDate || reviewValues.expectedCompletionDate) && (
+              <div>
+                <dt className="text-xs text-[#525252]">Timeline</dt>
+                <dd className="font-medium text-black">
+                  {reviewValues.expectedStartDate || "TBD"} →{" "}
+                  {reviewValues.expectedCompletionDate || "TBD"}
+                </dd>
+              </div>
+            )}
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-[#525252]">Project details</dt>
+              <dd className="mt-0.5 whitespace-pre-wrap text-[#404040]">
+                {reviewValues.message || "—"}
+              </dd>
+            </div>
+            {reviewValues.requiredFeatures && (
+              <div className="sm:col-span-2">
+                <dt className="text-xs text-[#525252]">Required features</dt>
+                <dd className="mt-0.5 whitespace-pre-wrap text-[#404040]">
+                  {reviewValues.requiredFeatures}
+                </dd>
+              </div>
+            )}
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-[#525252]">Attachments</dt>
+              <dd className="font-medium text-black">
+                {reviewValues.attachments?.length
+                  ? `${reviewValues.attachments.length} file(s) attached`
+                  : "None"}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      )}
+
+      {(!quote || step === 4) && config.data?.turnstileEnabled && (
         <div>
           <TurnstileWidget
             key={captchaReset}
@@ -3431,18 +4193,36 @@ function InquiryForm({ quote = false }) {
           )}
         </div>
       )}
+
       <div className="flex flex-col gap-3 border-t border-[var(--color-rule)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <PublicButton
-          disabled={isSubmitting || config.isPending || config.isError}
-          type="submit"
-        >
-          {isSubmitting
-            ? "Sending…"
-            : quote
-              ? "Send quote request"
-              : "Send message"}
-          <ArrowRight size={16} />
-        </PublicButton>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {quote && step > 0 && (
+            <PublicButton
+              type="button"
+              variant="secondary"
+              onClick={() => setStep((s) => Math.max(0, s - 1))}
+            >
+              <ArrowLeft size={16} /> Back
+            </PublicButton>
+          )}
+          {quote && step < QUOTE_STEPS.length - 1 ? (
+            <PublicButton type="button" onClick={handleNextStep}>
+              Next <ArrowRight size={16} />
+            </PublicButton>
+          ) : (
+            <PublicButton
+              disabled={isSubmitting || config.isPending || config.isError}
+              type="submit"
+            >
+              {isSubmitting
+                ? "Sending…"
+                : quote
+                  ? "Send quote request"
+                  : "Send message"}
+              <ArrowRight size={16} />
+            </PublicButton>
+          )}
+        </div>
         <p className="text-xs text-[var(--color-muted)]">
           Your message is sent securely to the site owner.
         </p>
@@ -3453,7 +4233,7 @@ function InquiryForm({ quote = false }) {
 
 export function ContactPage() {
   const { settings, profile } = useOutletContext() || {};
-  const contactEmail = settings?.contactEmail || profile?.email || "";
+  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
   const whatsappUrl = resolveWhatsAppUrl(profile);
   const crumbs = [
     { name: "Home", path: "/" },
@@ -3480,6 +4260,7 @@ export function ContactPage() {
               {contactEmail && (
                 <a
                   href={`mailto:${contactEmail}`}
+                  onClick={() => trackConversionEvent("EMAIL_CLICK", { label: "contact_page_email" })}
                   className="flex items-center gap-3.5 rounded-2xl border border-black/12 bg-white p-4 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.12)] transition-colors motion-reduce:transition-none hover:border-black/45 hover:bg-[#ededed]"
                 >
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-white">
@@ -3500,6 +4281,7 @@ export function ContactPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackConversionEvent("WHATSAPP_CLICK", { label: "contact_page_whatsapp" })}
                   className="flex items-center gap-3.5 rounded-2xl border border-black/18 bg-white p-4 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.12)] transition-colors motion-reduce:transition-none hover:border-black/45 hover:bg-[#ededed]"
                 >
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#16a34a]/12 text-[#16a34a] ring-1 ring-[#16a34a]/30">
@@ -3515,6 +4297,25 @@ export function ContactPage() {
                   </span>
                 </a>
               )}
+              <a
+                href={resolveLinkedInUrl(profile)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackConversionEvent("CTA_CLICK", { label: "contact_page_linkedin" })}
+                className="flex items-center gap-3.5 rounded-2xl border border-black/12 bg-white p-4 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.12)] transition-colors motion-reduce:transition-none hover:border-black/45 hover:bg-[#ededed]"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
+                  <ExternalLink size={18} />
+                </span>
+                <span>
+                  <span className="block text-xs text-[#525252]">
+                    LinkedIn
+                  </span>
+                  <span className="mt-0.5 block text-base font-medium text-black">
+                    Connect on LinkedIn
+                  </span>
+                </span>
+              </a>
               <p className="flex items-center gap-2 px-1 text-sm text-[#525252]">
                 <MapPin size={15} className="text-black" />
                 {profile?.location || "Pune, Maharashtra, India"}
@@ -3536,7 +4337,7 @@ export function ContactPage() {
 
 export function QuotePage() {
   const { settings, profile } = useOutletContext() || {};
-  const contactEmail = settings?.contactEmail || profile?.email || "";
+  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Get a Quote", path: "/quote" },
@@ -3611,53 +4412,218 @@ export function PrivacyPage() {
         />
         <div className="mt-8 max-w-3xl space-y-6">
           {/* Fix: unified PrivacyPage containers with #111111 glass style. */}
-          {settings?.privacyPolicyHtml && (
+          {settings?.privacyPolicyHtml ? (
             <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-8">
               <HtmlContent html={settings.privacyPolicyHtml} />
             </section>
+          ) : (
+            <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-8">
+              <div className="rich-content">
+                <h2>Contact &amp; quote forms</h2>
+                <p>
+                  When you submit the Contact or Quote form, this website collects the details you enter — such as your name, email address, phone number, company, project type, optional budget or timeline, and message — so I can respond to your inquiry and prepare a quote. Your contact information is never sold or shared for third-party marketing.
+                </p>
+
+                <h2>File attachments</h2>
+                <p>
+                  The Quote form allows optional file attachments (up to 5 files: PNG, JPEG, GIF, WebP images up to 5 MB each, or PDF documents up to 10 MB each). Attached files are uploaded over HTTPS and used only to review your project request. Please avoid uploading passwords, government IDs, or payment details. Email{" "}
+                  <a href={`mailto:${contactEmail}`}>{contactEmail}</a>{" "}
+                  if you want submitted inquiry data or attachments deleted.
+                </p>
+
+                <h2>Google Tag Manager, analytics &amp; cookies</h2>
+                <p>
+                  This website loads Google Tag Manager (container ID{" "}
+                  <code className="font-mono text-xs">{GTM_CONTAINER_ID}</code>) and{" "}
+                  <code className="font-mono text-xs">gtag.js</code> to measure page views and site usage. Tags configured inside Google Tag Manager (such as Google Analytics) may set cookies in your browser (for example,{" "}
+                  <code className="font-mono text-xs">_ga</code> and{" "}
+                  <code className="font-mono text-xs">_ga_*</code>) and send technical request data such as the page URL, page title, referrer, browser type, and approximate location to Google.
+                </p>
+                <p>
+                  This site also sends basic first-party pageview events (page path, page title, and referrer) to its own analytics endpoint (<code className="font-mono text-xs">/api/v1/public/analytics/track</code>) to understand which pages are visited.
+                </p>
+                <p>
+                  You can block or clear cookies at any time using your browser settings or a content blocker extension.
+                </p>
+
+                <h2>Spam protection</h2>
+                <p>
+                  When enabled on the server, forms use Cloudflare Turnstile to prevent automated spam. Turnstile may inspect basic browser signals to verify that a submission is made by a person.
+                </p>
+
+                <h2>Your choices &amp; contact</h2>
+                <p>
+                  For questions about this privacy policy or to request access or deletion of your inquiry details or attachments, contact{" "}
+                  <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+                </p>
+              </div>
+            </section>
           )}
-          <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-8">
-            <div className="rich-content">
-              <h2>Contact &amp; quote forms</h2>
-              <p>
-                When you submit the Contact or Quote form, this website collects the details you enter — such as your name, email address, phone number, company, project type, optional budget or timeline, and message — so I can respond to your inquiry and prepare a quote. Your contact information is never sold or shared for third-party marketing.
-              </p>
-
-              <h2>File attachments</h2>
-              <p>
-                The Quote form allows optional file attachments (up to 5 files: PNG, JPEG, GIF, WebP images up to 5 MB each, or PDF documents up to 10 MB each). Attached files are uploaded over HTTPS and used only to review your project request. Please avoid uploading passwords, government IDs, or payment details. Email{" "}
-                <a href={`mailto:${contactEmail}`}>{contactEmail}</a>{" "}
-                if you want submitted inquiry data or attachments deleted.
-              </p>
-
-              <h2>Google Tag Manager, analytics &amp; cookies</h2>
-              <p>
-                This website loads Google Tag Manager (container ID{" "}
-                <code className="font-mono text-xs">{GTM_CONTAINER_ID}</code>) and{" "}
-                <code className="font-mono text-xs">gtag.js</code> to measure page views and site usage. Tags configured inside Google Tag Manager (such as Google Analytics) may set cookies in your browser (for example,{" "}
-                <code className="font-mono text-xs">_ga</code> and{" "}
-                <code className="font-mono text-xs">_ga_*</code>) and send technical request data such as the page URL, page title, referrer, browser type, and approximate location to Google.
-              </p>
-              <p>
-                This site also sends basic first-party pageview events (page path, page title, and referrer) to its own analytics endpoint (<code className="font-mono text-xs">/api/v1/public/analytics/track</code>) to understand which pages are visited.
-              </p>
-              <p>
-                You can block or clear cookies at any time using your browser settings or a content blocker extension.
-              </p>
-
-              <h2>Spam protection</h2>
-              <p>
-                When enabled on the server, forms use Cloudflare Turnstile to prevent automated spam. Turnstile may inspect basic browser signals to verify that a submission is made by a person.
-              </p>
-
-              <h2>Your choices &amp; contact</h2>
-              <p>
-                For questions about this privacy policy or to request access or deletion of your inquiry details or attachments, contact{" "}
-                <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
-              </p>
-            </div>
-          </section>
         </div>
+      </PageShell>
+    </>
+  );
+}
+
+export function ResumePage() {
+  const { settings, profile } = useOutletContext() || {};
+  const projectsQuery = usePublicQuery("portfolio", "/public/portfolio");
+  const projects = Array.isArray(projectsQuery.data) ? projectsQuery.data : [];
+  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
+  const linkedinUrl = resolveLinkedInUrl(profile);
+  const resumeUrl = profile?.resumeMediaId
+    ? publicMediaUrl(profile.resumeMediaId)
+    : "/resume.pdf";
+  const crumbs = [
+    { name: "Home", path: "/" },
+    { name: "Resume", path: "/resume" },
+  ];
+  const breadcrumbs = breadcrumbSchema(crumbs, settings);
+
+  return (
+    <>
+      <Seo
+        title={`Resume — ${SITE_NAME} | Full Stack Java Developer`}
+        description="Verified resume, experience at Accure Softech Pvt Ltd, education, SEED Infotech training, technical skills, and projects of Eknath Changade."
+        jsonLd={[socialSchema(profile, settings), breadcrumbs].filter(Boolean)}
+      />
+      <PageShell className="space-y-10">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <PageHeading
+            title={profile?.fullName || SITE_NAME}
+            description="Full Stack Java Developer · Pune, Maharashtra, India"
+          />
+          <a
+            href={resumeUrl}
+            download="Eknath_Changade_Resume.pdf"
+            onClick={() => trackConversionEvent("RESUME_DOWNLOAD", { label: "resume_page_pdf" })}
+            className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-full bg-black px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#262626]"
+          >
+            <ArrowDown size={16} aria-hidden="true" />
+            Download PDF
+          </a>
+        </div>
+
+        <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-8">
+          <h2 className="text-xl font-semibold text-black">Professional summary</h2>
+          <p className="mt-3 max-w-3xl text-base leading-7 text-[#404040]">
+            Full Stack Java Developer based in Pune, Maharashtra, India, currently working as Software Engineer – Full Stack Java &amp; DevOps at Accure Softech Pvt Ltd. Focused on building scalable, secure, and maintainable web applications using Java, Spring Boot, Spring Security, Hibernate, MySQL, MongoDB, and React.js.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm text-[#525252]">
+            {contactEmail && (
+              <a
+                href={`mailto:${contactEmail}`}
+                onClick={() => trackConversionEvent("EMAIL_CLICK", { label: "resume_email" })}
+                className="inline-flex items-center gap-1.5 hover:text-black"
+              >
+                <Mail size={15} /> {contactEmail}
+              </a>
+            )}
+            <a
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-black"
+            >
+              <ExternalLink size={15} /> LinkedIn
+            </a>
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={15} /> Pune, Maharashtra, India
+            </span>
+          </div>
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-black">
+              <Briefcase size={18} /> Experience
+            </h2>
+            <div className="mt-4 space-y-4">
+              {VERIFIED_EXPERIENCE.map((exp) => (
+                <div key={exp.id}>
+                  <p className="text-base font-semibold text-black">{exp.roleTitle}</p>
+                  <p className="text-sm font-medium text-[#404040]">{exp.company}</p>
+                  <p className="text-xs text-[#525252]">{exp.period}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-[#525252]">{exp.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-black">
+              <GraduationCap size={18} /> Education &amp; Training
+            </h2>
+            <div className="mt-4 space-y-4">
+              {VERIFIED_EDUCATION.map((edu) => (
+                <div key={edu.id}>
+                  <p className="text-base font-semibold text-black">{edu.degree}</p>
+                  <p className="text-sm font-medium text-[#404040]">{edu.institution}</p>
+                  <p className="text-xs text-[#525252]">{edu.period}</p>
+                  <p className="mt-1 text-sm text-[#525252]">{edu.description}</p>
+                </div>
+              ))}
+              {VERIFIED_TRAINING.map((trn) => (
+                <div key={trn.id} className="border-t border-black/10 pt-3">
+                  <p className="text-base font-semibold text-black">{trn.program}</p>
+                  <p className="text-sm font-medium text-[#404040]">{trn.institution}</p>
+                  <p className="mt-1 text-sm text-[#525252]">{trn.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+          <h2 className="text-lg font-semibold text-black">Technical skills</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VERIFIED_SKILL_GROUPS.map((group) => (
+              <div key={group.category}>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#525252]">
+                  {group.category}
+                </h3>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {group.items.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-lg border border-black/12 bg-[#f2f2f2] px-2.5 py-1 text-xs font-medium text-[#404040]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {projects.length > 0 && (
+          <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-lg font-semibold text-black">Projects</h2>
+              <Link to="/portfolio" className="text-sm font-medium text-[var(--color-accent)] hover:underline">
+                View case studies →
+              </Link>
+            </div>
+            <ul className="mt-4 divide-y divide-black/10">
+              {projects.map((p) => (
+                <li key={p.id} className="py-3.5 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link to={`/portfolio/${p.slug}`} className="text-base font-semibold text-black hover:underline">
+                      {p.title}
+                    </Link>
+                    {p.projectType && (
+                      <span className="text-xs text-[#525252]">{p.projectType}</span>
+                    )}
+                  </div>
+                  {p.shortDescription && (
+                    <p className="mt-1 text-sm leading-6 text-[#525252]">{p.shortDescription}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </PageShell>
     </>
   );

@@ -1,27 +1,78 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://websiteown-frontend.vercel.app/</loc>
+    <loc>https://freelanceing-website.vercel.app/</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/about</loc>
+    <loc>https://freelanceing-website.vercel.app/about</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/services</loc>
+    <loc>https://freelanceing-website.vercel.app/services</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/portfolio</loc>
+    <loc>https://freelanceing-website.vercel.app/services/business-website</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/pricing</loc>
+    <loc>https://freelanceing-website.vercel.app/services/admin-panel-and-management-system</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/contact</loc>
+    <loc>https://freelanceing-website.vercel.app/services/booking-and-online-ordering</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/quote</loc>
+    <loc>https://freelanceing-website.vercel.app/services/backend-api-and-existing-project-help</loc>
   </url>
   <url>
-    <loc>https://websiteown-frontend.vercel.app/privacy</loc>
+    <loc>https://freelanceing-website.vercel.app/services/full-stack-web-development</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/services/java-spring-boot-development</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/services/react-frontend-development</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/services/ecommerce-development</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/services/database-design-and-integration</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/services/website-maintenance-and-optimization</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/services/bug-fixing-and-technical-support</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/portfolio</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/portfolio/career-connect-portal</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/portfolio/hospital-management-system</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/portfolio/pdf-to-word-converter</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/portfolio/physiotherapy-website-application</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/portfolio/sacred-spiritual-ecommerce-platform</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/pricing</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/resume</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/contact</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/quote</loc>
+  </url>
+  <url>
+    <loc>https://freelanceing-website.vercel.app/privacy</loc>
   </url>
 </urlset>

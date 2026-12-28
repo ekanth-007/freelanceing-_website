@@ -153,6 +153,30 @@ router.post(
 );
 
 // ---------- Leads ----------
+function csvCell(value) {
+  const str = String(value ?? "");
+  // Prevent CSV formula injection when opened in Excel / Google Sheets.
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+router.get(
+  "/leads/export",
+  asyncHandler(async (_req, res) => {
+    const items = await Lead.find().sort({ createdAt: -1 }).limit(5000);
+    const headers = ["Name", "Email", "Phone", "Company", "Source", "Stage", "Created At"];
+    const rows = items.map((l) =>
+      [l.fullName, l.email, l.phone, l.company, l.source, l.stage, l.createdAt?.toISOString() || ""]
+        .map(csvCell)
+        .join(","),
+    );
+    const csv = [headers.map(csvCell).join(","), ...rows].join("\r\n");
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="leads.csv"');
+    return res.status(200).send(csv);
+  }),
+);
+
 router.get(
   "/leads",
   asyncHandler(async (req, res) => {

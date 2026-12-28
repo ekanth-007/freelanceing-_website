@@ -22,4 +22,4 @@ Allow: /
 User-agent: CCBot
 Disallow: /
 
-Sitemap: https://websiteown-frontend.vercel.app/sitemap.xml
+Sitemap: https://freelanceing-website.vercel.app/sitemap.xml

@@ -4,8 +4,11 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { apiClient } from "../lib/api.js";
 import { usePageTracker } from "../lib/usePageTracker.js";
+import { trackConversionEvent } from "../lib/trackEvent.js";
+import ThemeToggle from "../theme/ThemeToggle.jsx";
 import {
   BASE_NAV_ITEMS,
+  DEFAULT_CONTACT_EMAIL,
   FOOTER_BOTTOM_NOTE,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -88,9 +91,26 @@ export default function PublicLayout() {
     queryKey: ["public", "blog-posts"],
     queryFn: () => readPublic("/public/blog/posts"),
   });
+  const pricingQuery = useQuery({
+    queryKey: ["public", "pricing"],
+    queryFn: () => readPublic("/public/pricing/packages"),
+  });
 
   const hasBlogPosts = Array.isArray(blogPosts) && blogPosts.length > 0;
-  const navItems = hasBlogPosts ? [...BASE_NAV_ITEMS, ["Blog", "/blog"]] : BASE_NAV_ITEMS;
+  const hasPricedPackages =
+    !pricingQuery.isSuccess ||
+    (Array.isArray(pricingQuery.data) &&
+      pricingQuery.data.some(
+        (pkg) =>
+          pkg?.customQuote ||
+          (Array.isArray(pkg?.prices) &&
+            pkg.prices.some((p) => p?.amount !== null && p?.amount !== undefined)),
+      ));
+  const baseNav = hasPricedPackages
+    ? BASE_NAV_ITEMS
+    : BASE_NAV_ITEMS.filter(([, to]) => to !== "/pricing");
+  const navItems = hasBlogPosts ? [...baseNav, ["Blog", "/blog"]] : baseNav;
+  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
 
   const brand = settings?.siteTitle || profile?.fullName || SITE_NAME;
   const siteDescription = sanitizeSiteCopy(settings?.siteDescription, SITE_DESCRIPTION);
@@ -143,23 +163,31 @@ export default function PublicLayout() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 lg:flex">
-            {/* Fix: removed conflicting min-h-10/px-5/text-[15px] overrides; Button defaults now produce one clean pill shape. */}
-            <PublicButton as={Link} to="/quote" size="sm">
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <ThemeToggle compact />
+            <PublicButton
+              as={Link}
+              to="/quote"
+              size="sm"
+              onClick={() => trackConversionEvent("CTA_CLICK", { label: "header_hire_me" })}
+            >
               Hire Me <ArrowUpRight size={15} aria-hidden="true" />
             </PublicButton>
           </div>
 
-          <button
-            type="button"
-            className="grid size-11 place-items-center rounded-xl border border-[var(--color-rule)] bg-white text-black transition-colors motion-reduce:transition-none hover:border-[var(--color-rule-2)] hover:bg-[#f4f4f4] lg:hidden"
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              className="grid size-10 place-items-center rounded-xl border border-[var(--color-rule)] bg-white text-black transition-colors motion-reduce:transition-none hover:border-[var(--color-rule-2)] hover:bg-[#f4f4f4]"
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
 
         {menuOpen && (
@@ -290,12 +318,22 @@ export default function PublicLayout() {
           <div>
             <h2 className="text-base font-semibold text-black">Get in touch</h2>
             <div className="mt-4 grid gap-2.5 text-base text-[#525252]">
-              {(settings?.contactEmail || profile?.email) && (
-                <a className="break-all text-[#404040] transition-colors hover:text-black" href={`mailto:${settings?.contactEmail || profile?.email}`}>
-                  {settings?.contactEmail || profile?.email}
+              {contactEmail && (
+                <a
+                  className="break-all text-[#404040] transition-colors hover:text-black"
+                  href={`mailto:${contactEmail}`}
+                  onClick={() => trackConversionEvent("EMAIL_CLICK", { label: "footer_email" })}
+                >
+                  {contactEmail}
                 </a>
               )}
-              <a className="text-[#404040] transition-colors hover:text-black" href={whatsappLink} target="_blank" rel="noopener noreferrer">
+              <a
+                className="text-[#404040] transition-colors hover:text-black"
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackConversionEvent("WHATSAPP_CLICK", { label: "footer_whatsapp" })}
+              >
                 WhatsApp me
               </a>
               {profile?.location && <span>{profile.location}</span>}
@@ -317,6 +355,7 @@ export default function PublicLayout() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
+          onClick={() => trackConversionEvent("WHATSAPP_CLICK", { label: "floating_whatsapp" })}
           style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
           // Fix: added whitespace-nowrap to keep floating WhatsApp label on a single line.
           className="fixed right-4 z-30 inline-flex h-12 min-w-12 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#15803d] px-3 text-base font-medium text-white shadow-lg transition-transform motion-reduce:transition-none hover:scale-105 hover:bg-[#166534] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d] sm:right-6 sm:px-4"

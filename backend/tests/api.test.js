@@ -51,6 +51,9 @@ describe("backend API smoke tests", () => {
     const body = await res.json();
     assert.equal(body.success, false);
     assert.equal(body.errorCode, "UNAUTHORIZED");
+
+    const exportRes = await fetch(`${baseUrl}/api/v1/admin/leads/export`);
+    assert.equal(exportRes.status, 401);
   });
 
   it("returns JSON 404 for unknown API paths", async () => {

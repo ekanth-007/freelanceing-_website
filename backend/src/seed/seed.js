@@ -65,20 +65,22 @@ async function seed() {
     ["Core Java", "Backend"],
     ["Advanced Java", "Backend"],
     ["Spring Boot", "Backend"],
-    ["Spring MVC", "Backend"],
-    ["Hibernate", "Backend"],
+    ["Spring Security", "Backend"],
     ["Spring Data JPA", "Backend"],
+    ["Hibernate", "Backend"],
     ["REST APIs", "Backend"],
-    ["Python", "Backend"],
     ["React.js", "Frontend"],
     ["JavaScript (ES6+)", "Frontend"],
     ["HTML5", "Frontend"],
     ["CSS3", "Frontend"],
+    ["Redux", "Frontend"],
     ["MySQL", "Database"],
-    ["SQL", "Database"],
     ["MongoDB", "Database"],
+    ["SQL", "Database"],
     ["Git", "Tools"],
     ["GitHub", "Tools"],
+    ["Maven", "Tools"],
+    ["Postman", "Tools"],
   ];
 
   await Profile.findOneAndUpdate(
@@ -107,7 +109,18 @@ async function seed() {
           featured: idx === 0,
           displayOrder: idx,
         })),
-        experiences: [],
+        experiences: [
+          {
+            company: "Accure Softech Pvt Ltd",
+            roleTitle: "Software Engineer – Full Stack Java & DevOps",
+            descriptionHtml:
+              "<p>Working as Software Engineer – Full Stack Java &amp; DevOps, building and maintaining full-stack Java and modern web applications.</p>",
+            startDate: "2025-10-01",
+            endDate: null,
+            current: true,
+            displayOrder: 0,
+          },
+        ],
         education: [
           {
             institution: "Anuradha Engineering College",

@@ -113,12 +113,16 @@ const baseInquirySchema = z.object({
 
 const quoteInquirySchema = baseInquirySchema.extend({
   projectType: z.string().trim().min(2).max(160),
+  projectTitle: z.string().trim().max(200).optional().default(""),
+  requiredFeatures: z.string().trim().max(2000).optional().default(""),
+  budgetRange: z.string().trim().max(120).optional().default(""),
   currency: z.enum(["INR", "USD"]).optional().default("INR"),
   budgetAmount: z
     .string()
     .optional()
     .transform((v) => (v === undefined || v === "" ? null : Number(v)))
     .refine((v) => v === null || (Number.isFinite(v) && v >= 0), "Invalid budget amount."),
+  expectedStartDate: z.string().trim().max(40).optional().default(""),
   expectedCompletionDate: z.string().trim().max(40).optional().default(""),
 });
 
@@ -388,8 +392,12 @@ async function handleInquirySubmission(req, res, type) {
       phone: parsed.phone || "",
       company: parsed.company || "",
       projectType: type === "QUOTE" ? parsed.projectType : "",
+      projectTitle: type === "QUOTE" ? parsed.projectTitle : "",
+      requiredFeatures: type === "QUOTE" ? parsed.requiredFeatures : "",
+      budgetRange: type === "QUOTE" ? parsed.budgetRange : "",
       budgetAmount: type === "QUOTE" ? parsed.budgetAmount : null,
       currency: type === "QUOTE" ? parsed.currency : "INR",
+      expectedStartDate: type === "QUOTE" ? parsed.expectedStartDate : "",
       expectedCompletionDate: type === "QUOTE" ? parsed.expectedCompletionDate : "",
       description: parsed.description,
       attachments,
@@ -478,6 +486,18 @@ router.post(
       path: z.string().trim().min(1).max(300),
       pageTitle: z.string().trim().max(300).optional().default(""),
       referrer: z.string().trim().max(1000).optional().default(""),
+      eventType: z
+        .enum([
+          "PAGE_VIEW",
+          "RESUME_DOWNLOAD",
+          "WHATSAPP_CLICK",
+          "EMAIL_CLICK",
+          "CTA_CLICK",
+          "CONTACT_SUBMIT",
+          "QUOTE_SUBMIT",
+        ])
+        .optional()
+        .default("PAGE_VIEW"),
     });
     const parsed = schema.parse(req.body);
     if (parsed.path.startsWith("/admin")) {
@@ -486,6 +506,7 @@ router.post(
     const visitorSeed = `${req.ip || ""}|${req.headers["user-agent"] || ""}`;
     const visitorHash = crypto.createHash("sha256").update(visitorSeed).digest("hex").slice(0, 24);
     await AnalyticsEvent.create({
+      eventType: parsed.eventType,
       path: parsed.path,
       pageTitle: parsed.pageTitle,
       referrer: parsed.referrer,
@@ -493,7 +514,7 @@ router.post(
       deviceType: classifyDevice(req.headers["user-agent"]),
       visitorHash,
     });
-    if (parsed.path.startsWith("/blog/")) {
+    if (parsed.eventType === "PAGE_VIEW" && parsed.path.startsWith("/blog/")) {
       const slug = parsed.path.slice("/blog/".length).split("/")[0].toLowerCase();
       if (slug && slug !== "category") {
         await BlogPost.updateOne({ slug }, { $inc: { views: 1 } });

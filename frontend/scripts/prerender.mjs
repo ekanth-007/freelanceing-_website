@@ -3,6 +3,11 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { resolveMockPublicData } from "../src/mock_data/index.js";
+import {
+  DEFAULT_SITE_URL,
+  SERVICE_CATALOG,
+  resolveCanonicalSiteUrl,
+} from "../src/lib/siteConfig.js";
 
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
 const distRoot = path.resolve(frontendRoot, "../dist");
@@ -11,7 +16,12 @@ const backendStaticRoot = path.resolve(frontendRoot, "../../backend/src/main/res
 for (const envPath of [path.resolve(frontendRoot, "../../.env"), path.resolve(frontendRoot, "../.env")]) {
   if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
 }
-const rawApiBase = (process.env.PRERENDER_API_URL || process.env.VITE_API_BASE_URL || "").trim();
+
+const explicitApiBase = (process.env.PRERENDER_API_URL || process.env.VITE_API_BASE_URL || "").trim();
+const vercelProdHost = (process.env.VERCEL_PROJECT_PRODUCTION_URL || "").trim();
+const rawApiBase =
+  explicitApiBase ||
+  (vercelProdHost ? `https://${vercelProdHost.replace(/^https?:\/\//i, "").replace(/\/$/, "")}/api/v1` : "");
 const apiBase = /^https?:\/\//i.test(rawApiBase) ? rawApiBase.replace(/\/$/, "") : "";
 
 if (!fs.existsSync(path.resolve(distRoot, "index.html"))) {
@@ -24,32 +34,42 @@ if (!fs.existsSync(serverEntry)) {
 const server = await import(pathToFileURL(serverEntry).href);
 const timeout = (milliseconds) => AbortSignal.timeout(milliseconds);
 
+function getFallback(apiPath, fallback) {
+  const mockValue = resolveMockPublicData(apiPath);
+  return mockValue !== undefined ? mockValue : fallback;
+}
+
 async function getPublic(apiPath, fallback) {
   if (!apiBase) {
-    if (process.env.VITE_USE_MOCK_DATA === "true") {
-      const mockValue = resolveMockPublicData(apiPath);
-      if (mockValue !== undefined) return mockValue;
-    }
-    return fallback;
+    return getFallback(apiPath, fallback);
   }
-  const fetchLive = async () => {
-    const response = await fetch(`${apiBase}${apiPath}`, { signal: timeout(3500) });
+  try {
+    const response = await fetch(`${apiBase}${apiPath}`, { signal: timeout(5000) });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const envelope = await response.json();
-    return envelope?.data ?? fallback;
-  };
-  try {
-    return await fetchLive();
-  } catch {
-    if (process.env.VITE_USE_MOCK_DATA === "true") {
-      const mockValue = resolveMockPublicData(apiPath);
-      if (mockValue !== undefined) return mockValue;
+    if (envelope && "data" in envelope && envelope.data !== undefined) {
+      return envelope.data;
     }
     return fallback;
+  } catch (err) {
+    console.warn(`[prerender] Failed to fetch ${apiBase}${apiPath} (${err.message}); using verified fallback data.`);
+    return getFallback(apiPath, fallback);
   }
 }
 
-const [settings, profile, services, portfolio, posts, categories, technologies, processSteps, testimonials, faqs, pricing] = await Promise.all([
+const [
+  settings,
+  profile,
+  fetchedServices,
+  portfolio,
+  posts,
+  categories,
+  technologies,
+  processSteps,
+  testimonials,
+  faqs,
+  pricing,
+] = await Promise.all([
   getPublic("/public/settings/website", null),
   getPublic("/public/profile", null),
   getPublic("/public/services", []),
@@ -62,6 +82,19 @@ const [settings, profile, services, portfolio, posts, categories, technologies, 
   getPublic("/public/faqs", []),
   getPublic("/public/pricing/packages", []),
 ]);
+
+const services =
+  Array.isArray(fetchedServices) && fetchedServices.length > 0
+    ? fetchedServices
+    : SERVICE_CATALOG;
+
+const hasPricedPackages =
+  Array.isArray(pricing) &&
+  pricing.some(
+    (pkg) =>
+      pkg?.customQuote ||
+      (Array.isArray(pkg?.prices) && pkg.prices.some((p) => p?.amount !== null && p?.amount !== undefined)),
+  );
 
 const queryData = [
   [["public", "website-settings"], settings],
@@ -81,9 +114,12 @@ if (process.env.PRERENDER_REQUIRED === "true" && !settings?.siteUrl) {
   throw new Error("Set a public site URL in website settings before a required prerender build.");
 }
 
-globalThis.__PUBLIC_SITE_URL__ = process.env.VITE_SITE_URL || settings?.siteUrl || "https://websiteown-frontend.vercel.app";
+const canonicalOrigin = resolveCanonicalSiteUrl(
+  process.env.VITE_SITE_URL || settings?.siteUrl || DEFAULT_SITE_URL,
+);
+globalThis.__PUBLIC_SITE_URL__ = canonicalOrigin;
 
-const routes = ["/", "/about", "/services", "/portfolio", "/pricing", "/blog", "/contact", "/quote", "/privacy"];
+const routes = ["/", "/about", "/services", "/portfolio", "/pricing", "/resume", "/blog", "/contact", "/quote", "/privacy"];
 
 // Prerender detail routes for services, portfolio, and blog posts
 for (const service of services || []) {
@@ -149,6 +185,21 @@ function extractHeadTags(html, serverHead = "") {
   };
 }
 
+function markQueriesStale(queryState) {
+  if (!queryState || !Array.isArray(queryState.queries)) return queryState;
+  return {
+    ...queryState,
+    queries: queryState.queries.map((q) => ({
+      ...q,
+      state: {
+        ...q.state,
+        // Keep prerendered data for instant first paint, while forcing a fresh background refetch on mount.
+        dataUpdatedAt: 0,
+      },
+    })),
+  };
+}
+
 const templatePath = path.resolve(distRoot, "index.html");
 const template = fs.readFileSync(templatePath, "utf8");
 fs.copyFileSync(templatePath, path.resolve(distRoot, "app-shell.html"));
@@ -157,9 +208,10 @@ let completed = 0;
 for (const route of routes) {
   const rendered = await server.renderRoute(route, queryData);
   const { cleanedHtml, head: extractedHead } = extractHeadTags(rendered.html, rendered.head);
-  const stateJson = JSON.stringify(rendered.queryState).replace(/</g, "\\u003c");
+  const staleState = markQueriesStale(rendered.queryState);
+  const stateJson = JSON.stringify(staleState).replace(/</g, "\\u003c");
   const serializedData = `<script id="public-query-cache" type="application/json">${stateJson}</script>`;
-  const rootContent = `<div id="root" data-prerendered="true" data-prerendered-route="${route}" data-site-origin="${String(globalThis.__PUBLIC_SITE_URL__).replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}">${cleanedHtml}</div>`;
+  const rootContent = `<div id="root" data-prerendered="true" data-prerendered-route="${route}" data-site-origin="${String(canonicalOrigin).replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}">${cleanedHtml}</div>`;
   const html = template
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/\s*<meta\s+name="description"[^>]*\/?\s*>/i, "")
@@ -178,7 +230,7 @@ for (const route of routes) {
 try {
   const notFoundRendered = await server.renderRoute("/404", queryData);
   const { cleanedHtml: notFoundHtmlContent, head: notFoundHead } = extractHeadTags(notFoundRendered.html, notFoundRendered.head);
-  const notFoundRoot = `<div id="root" data-site-origin="${String(globalThis.__PUBLIC_SITE_URL__).replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}">${notFoundHtmlContent}</div>`;
+  const notFoundRoot = `<div id="root" data-site-origin="${String(canonicalOrigin).replace(/&/g, "&amp;").replace(/\"/g, "&quot;")}">${notFoundHtmlContent}</div>`;
   const notFoundHtml = template
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/\s*<meta\s+name="description"[^>]*\/?\s*>/i, "")
@@ -218,7 +270,7 @@ const latestServiceDate = (services || []).reduce((acc, s) => {
 
 const profileDate = toDateStr(profile?.updatedAt);
 const homeDate = [latestPostDate, latestProjectDate, latestServiceDate, profileDate].filter(Boolean).sort().pop() || null;
-const siteUrl = String(globalThis.__PUBLIC_SITE_URL__).replace(/\/$/, "");
+const siteUrl = canonicalOrigin.replace(/\/$/, "");
 
 const serviceEntries = services || [];
 const portfolioEntries = portfolio || [];
@@ -242,7 +294,8 @@ const sitemapEntries = [
     loc: `${siteUrl}/blog/${p.slug}`,
     lastmod: toDateStr(p.updatedAt || p.publishedAt),
   })),
-  { loc: `${siteUrl}/pricing`, lastmod: null },
+  ...(hasPricedPackages ? [{ loc: `${siteUrl}/pricing`, lastmod: null }] : []),
+  { loc: `${siteUrl}/resume`, lastmod: profileDate },
   { loc: `${siteUrl}/contact`, lastmod: null },
   { loc: `${siteUrl}/quote`, lastmod: null },
   { loc: `${siteUrl}/privacy`, lastmod: null },
@@ -269,7 +322,7 @@ if (fs.existsSync(backendStaticRoot)) {
   fs.rmSync(backendStaticRoot, { recursive: true, force: true });
   fs.mkdirSync(backendStaticRoot, { recursive: true });
   fs.cpSync(distRoot, backendStaticRoot, { recursive: true, force: true });
-  console.log(`Prerendered ${completed} public routes and copied the site into backend static resources.`);
+  console.log(`Prerendered ${completed} public routes (${apiBase ? "live/fallback" : "fallback"}) and copied into backend static resources.`);
 } else {
-  console.log(`Prerendered ${completed} public routes into ${distRoot}.`);
+  console.log(`Prerendered ${completed} public routes (${apiBase ? "live/fallback" : "fallback"}) into ${distRoot}.`);
 }

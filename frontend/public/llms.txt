@@ -2,14 +2,14 @@
 > Freelance Java & React Developer · Pune. Business websites, admin panels, booking/order systems, and REST APIs built with Spring Boot and React for small businesses and startups.
 
 ## Main pages
-- [Home](https://websiteown-frontend.vercel.app/): Overview of services, projects, tools, and how to get a free quote.
-- [About](https://websiteown-frontend.vercel.app/about): Background, education, skills, and resume.
-- [Services](https://websiteown-frontend.vercel.app/services): Business Website, Admin Panel & Management System, Booking & Online Ordering, and Backend API & Existing Project Help.
-- [Work](https://websiteown-frontend.vercel.app/portfolio): Case studies and demo/concept web application projects.
-- [Pricing](https://websiteown-frontend.vercel.app/pricing): Packages including Small Business Website, timeline, revisions, support, and payment terms.
-- [Contact](https://websiteown-frontend.vercel.app/contact): Email, WhatsApp, or project inquiry form.
-- [Get a free quote](https://websiteown-frontend.vercel.app/quote): Submit project scope, optional budget, timeline, and attachments.
-- [Privacy Policy](https://websiteown-frontend.vercel.app/privacy): How contact/quote forms, file attachments, Google Tag Manager, analytics, cookies, and spam protection are handled.
+- [Home](https://freelanceing-website.vercel.app/): Overview of services, projects, tools, and how to get a free quote.
+- [About](https://freelanceing-website.vercel.app/about): Background, education, skills, and resume.
+- [Services](https://freelanceing-website.vercel.app/services): Business Website, Admin Panel & Management System, Booking & Online Ordering, and Backend API & Existing Project Help.
+- [Work](https://freelanceing-website.vercel.app/portfolio): Case studies and demo/concept web application projects.
+- [Pricing](https://freelanceing-website.vercel.app/pricing): Packages including Business Website, Web Application, and Custom Development starting prices in INR.
+- [Contact](https://freelanceing-website.vercel.app/contact): Email, WhatsApp, or project inquiry form.
+- [Get a free quote](https://freelanceing-website.vercel.app/quote): Submit project scope, optional budget, timeline, and attachments.
+- [Privacy Policy](https://freelanceing-website.vercel.app/privacy): How contact/quote forms, file attachments, Google Tag Manager, analytics, cookies, and spam protection are handled.
 
 ## Key facts
 - Name: Eknath Changade

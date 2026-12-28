@@ -37,6 +37,7 @@ const BlogCategoryPage = lazy(() => import("./pages/PublicPages.jsx").then((modu
 const BlogDetailPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.BlogDetailPage })));
 const ContactPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.ContactPage })));
 const QuotePage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.QuotePage })));
+const ResumePage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.ResumePage })));
 const PrivacyPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PrivacyPage })));
 const PublicNotFoundPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PublicNotFoundPage })));
 
@@ -96,6 +97,7 @@ export default function AppRoutes() {
           <Route path="blog/:slug" element={<BlogDetailPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="quote" element={<QuotePage />} />
+          <Route path="resume" element={<ResumePage />} />
           <Route path="privacy" element={<PrivacyPage />} />
           <Route path="*" element={<PublicNotFoundPage />} />
         </Route>

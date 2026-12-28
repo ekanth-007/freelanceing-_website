@@ -886,10 +886,14 @@ export function HomePage() {
   const technologies = usePublicQuery("technologies", "/public/technologies");
   const testimonials = usePublicQuery("testimonials", "/public/testimonials");
   const [showAllSkills, setShowAllSkills] = useState(false);
-  const serviceItems =
+  const rawServices =
     Array.isArray(services.data) && services.data.length > 0
       ? services.data
       : SERVICE_CATALOG;
+  const featuredServices = rawServices.filter((s) => s.featured);
+  const serviceItems = (
+    featuredServices.length > 0 ? featuredServices : rawServices
+  ).slice(0, 4);
   const projectItems = (projects.data || []).slice(0, 3);
   const topSkills = useMemo(
     () => dedupeSkills(technologies.data?.length ? technologies.data : profile?.skills, null),
@@ -1858,14 +1862,21 @@ function getServiceIcon(service) {
 export function ServicesPage() {
   const { settings, profile } = useOutletContext() || {};
   const primaryServices = SERVICE_CATALOG.filter((s) => s.featured);
-  const specializedServices = SERVICE_CATALOG.filter((s) => !s.featured);
+  const specializedSlugs = new Set([
+    "ecommerce-development",
+    "website-maintenance-and-optimization",
+  ]);
+  const specializedServices = SERVICE_CATALOG.filter((s) =>
+    specializedSlugs.has(s.slug),
+  );
+  const visibleCatalog = [...primaryServices, ...specializedServices];
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Services", path: "/services" },
   ];
   const breadcrumbs = breadcrumbSchema(crumbs, settings);
   const profService = professionalServiceSchema(settings, profile);
-  const serviceListSchema = SERVICE_CATALOG.map((item) => ({
+  const serviceListSchema = visibleCatalog.map((item) => ({
     "@context": "https://schema.org",
     "@type": "Service",
     name: item.title,
@@ -1958,7 +1969,7 @@ export function ServicesPage() {
                 headingClassName="text-[26px] font-semibold tracking-tight text-black"
               />
             </ScrollReveal>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2">
               {specializedServices.map((service, idx) =>
                 renderServiceCard(service, primaryServices.length + idx, "Request a quote"),
               )}
@@ -3053,6 +3064,7 @@ export function PricingPublicPage() {
                         <tr>
                           <th className="px-5 py-3.5 font-semibold text-black">Package</th>
                           <th className="px-5 py-3.5 font-semibold text-black">Starting ({currency})</th>
+                          <th className="px-5 py-3.5 font-semibold text-black">Est. Timeline</th>
                           <th className="px-5 py-3.5 font-semibold text-black">Revisions</th>
                           <th className="px-5 py-3.5 font-semibold text-black">Best for</th>
                         </tr>
@@ -3072,6 +3084,9 @@ export function PricingPublicPage() {
                                   : p
                                     ? formatAmount(p.amount, currency)
                                     : "Ask for quote"}
+                              </td>
+                              <td className="px-5 py-3.5 text-[#404040]">
+                                {meta.timeline === "Confirmed with quote" ? "—" : meta.timeline}
                               </td>
                               <td className="px-5 py-3.5 text-[#404040]">
                                 {meta.revisions === "Confirmed with quote" ? "—" : meta.revisions}
@@ -4495,7 +4510,7 @@ export function ResumePage() {
                   <p className="text-base font-semibold text-black">{edu.degree}</p>
                   <p className="text-sm font-medium text-[#404040]">{edu.institution}</p>
                   <p className="text-xs text-[#525252]">{edu.period}</p>
-                  <p className="mt-1 text-sm text-[#525252]">{edu.description}</p>
+                  <p className="mt-1 text-sm text-[#525252]">{edu.resumeDescription || edu.description}</p>
                 </div>
               ))}
               {VERIFIED_TRAINING.map((trn) => (

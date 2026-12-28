@@ -116,7 +116,7 @@ async function seed() {
             degree: "Bachelor of Engineering (B.E.)",
             fieldOfStudy: "Information Technology",
             descriptionHtml:
-              "<p>Completed Bachelor of Engineering in Information Technology from Anuradha Engineering College, Chikhli, Maharashtra.</p><p>CGPA: 6.58 / 10</p>",
+              "<p>Completed Bachelor of Engineering in Information Technology from Anuradha Engineering College, Chikhli, Maharashtra.</p>",
             startDate: "2019-07-10",
             endDate: "2023-05-05",
             displayOrder: 0,
@@ -269,6 +269,7 @@ async function seed() {
       featured: true,
       published: true,
       displayOrder: 1,
+      coverMediaId: "/projects/career-connect-portal.jpg",
       technologies: pickTech(["Java", "Spring Boot", "React.js", "MySQL"]),
       seoTitle: "Career Connect Portal | Eknath Changade",
       seoDescription:
@@ -295,6 +296,7 @@ async function seed() {
       featured: true,
       published: true,
       displayOrder: 2,
+      coverMediaId: "/projects/hospital-management-system.jpg",
       technologies: pickTech(["Java", "Spring Boot", "MySQL", "REST APIs"]),
       seoTitle: "Hospital Management System | Eknath Changade",
       seoDescription:
@@ -312,6 +314,7 @@ async function seed() {
       featured: true,
       published: true,
       displayOrder: 3,
+      coverMediaId: "/projects/pdf-to-word-converter.svg",
       seoTitle: "PDF-to-Word Converter | Eknath Changade",
       seoDescription: "Demo PDF-to-Word Converter project by Eknath Changade.",
     },
@@ -328,6 +331,7 @@ async function seed() {
       featured: false,
       published: true,
       displayOrder: 4,
+      coverMediaId: "/projects/physiotherapy-website.svg",
       seoTitle: "Physiotherapy Website & Application | Eknath Changade",
       seoDescription:
         "Concept physiotherapy website and appointment application by Eknath Changade.",
@@ -346,6 +350,7 @@ async function seed() {
       featured: false,
       published: true,
       displayOrder: 5,
+      coverMediaId: "/projects/sacred-ecommerce-platform.jpg",
       seoTitle: "Sacred & Spiritual E-commerce Platform | Eknath Changade",
       seoDescription: "Demo e-commerce platform project by Eknath Changade.",
     },
@@ -368,7 +373,9 @@ async function seed() {
       active: true,
       customQuote: false,
       displayOrder: 1,
+      timeline: "7–10 days (est.)",
       revisions: "1 revision round",
+      paymentTerms: "50% advance, 50% on delivery",
       prices: [{ currency: "INR", amount: 8000, billingType: "ONE_TIME", billingLabel: "per Project" }],
       features: [
         { featureText: "Up to 5 pages", included: true },
@@ -389,7 +396,9 @@ async function seed() {
       active: true,
       customQuote: false,
       displayOrder: 2,
+      timeline: "3–4 weeks (est.)",
       revisions: "2 revision rounds",
+      paymentTerms: "40% advance, 30% demo, 30% launch",
       prices: [{ currency: "INR", amount: 25000, billingType: "ONE_TIME", billingLabel: "per Project" }],
       features: [
         { featureText: "Custom React.js frontend", included: true },
@@ -415,7 +424,9 @@ async function seed() {
       active: true,
       customQuote: false,
       displayOrder: 3,
+      timeline: "4–6 weeks (est.)",
       revisions: "3 revision rounds",
+      paymentTerms: "Milestone-based (in quote)",
       prices: [{ currency: "INR", amount: 50000, billingType: "ONE_TIME", billingLabel: "Per Project" }],
       features: [
         { featureText: "Custom full-stack architecture", included: true },

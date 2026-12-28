@@ -310,6 +310,9 @@ export default function PublicLayout() {
                   {label}
                 </Link>
               ))}
+              <Link className="transition-colors hover:text-black" to="/resume">
+                Resume
+              </Link>
               <Link className="font-medium text-[#404040] transition-colors hover:text-black" to="/quote">
                 Hire Me
               </Link>

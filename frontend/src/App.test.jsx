@@ -108,6 +108,8 @@ describe("freelance platform public site", () => {
     expect(nav.textContent).toContain("Work");
     expect(nav.textContent).toContain("Pricing");
     expect(nav.textContent).toContain("Contact");
+    expect(nav.textContent).not.toContain("Resume");
+    expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resume");
     const hireMeLinks = screen.getAllByRole("link", { name: "Hire Me" });
     expect(hireMeLinks.length).toBeGreaterThanOrEqual(2);
     expect(hireMeLinks.every((link) => link.getAttribute("href") === "/quote")).toBe(true);
@@ -161,10 +163,11 @@ describe("freelance platform public site", () => {
     expect(screen.getByRole("heading", { name: "Visible progress" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Proper handover" })).toBeInTheDocument();
 
-    // Short story & resume download link
+    // Short story & resume download link (no CGPA exposed on client-facing About page)
     expect(
       screen.getByText(/I studied Information Technology and trained in Full Stack Java\./),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/6\.58/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /download resume/i })).toBeInTheDocument();
 
     // 3 project screenshots section (hides image area when no screenshot exists)
@@ -275,8 +278,11 @@ describe("freelance platform public site", () => {
     expect(screen.getByText("Starting at ₹50,000")).toBeInTheDocument();
     expect(screen.queryByText(/\.00/)).not.toBeInTheDocument();
 
-    // Bug fix: "Advanced API development" is NOT under Payment terms
-    expect(screen.queryByText("Payment terms")).not.toBeInTheDocument();
+    // Estimated timeline and payment terms clearly displayed on pricing cards
+    expect(screen.getAllByText("Timeline").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("Payment terms").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText("7–10 days (est.)").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("50% advance, 50% on delivery")).toBeInTheDocument();
     expect(screen.getByText("Advanced API development")).toBeInTheDocument();
 
     // Confirmed fields not repeated as "Confirmed with quote"; single line below cards

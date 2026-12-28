@@ -43,7 +43,6 @@ export const BASE_NAV_ITEMS = [
   ["Services", "/services"],
   ["Work", "/portfolio"],
   ["Pricing", "/pricing"],
-  ["Resume", "/resume"],
   ["Contact", "/contact"],
 ];
 
@@ -59,7 +58,8 @@ export const VERIFIED_EDUCATION = [
     institution: "Anuradha Engineering College, Chikhli",
     degree: "B.E. Information Technology",
     period: "Graduated May 2023",
-    description: "Bachelor of Engineering in Information Technology (CGPA: 6.58 / 10).",
+    description: "Bachelor of Engineering in Information Technology.",
+    resumeDescription: "Bachelor of Engineering in Information Technology (CGPA: 6.58 / 10).",
   },
 ];
 

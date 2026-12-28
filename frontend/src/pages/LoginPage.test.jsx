@@ -68,9 +68,55 @@ describe("LoginPage", () => {
     });
   });
 
-  it("displays server error alert when login fails", async () => {
+  it("shows error only on email field when email is invalid", async () => {
     mockLogin.mockRejectedValueOnce({
-      response: { data: { message: "Invalid email or password" } },
+      response: { data: { errorCode: "INVALID_EMAIL", message: "Invalid email address." } },
+    });
+
+    render(
+      <BrowserRouter>
+        <LoginPage />
+      </BrowserRouter>
+    );
+
+    const emailInput = screen.getByLabelText("Email address");
+    const passwordInput = screen.getByLabelText("Password");
+    fireEvent.change(emailInput, { target: { value: "wrong@example.com" } });
+    fireEvent.change(passwordInput, { target: { value: "somepassword" } });
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
+
+    expect(await screen.findByText("Invalid email address.")).toBeInTheDocument();
+    expect(emailInput.className).toContain("input-error");
+    expect(passwordInput.className).not.toContain("input-error");
+    expect(screen.queryByText("Invalid password.")).not.toBeInTheDocument();
+  });
+
+  it("shows error only on password field when password is invalid", async () => {
+    mockLogin.mockRejectedValueOnce({
+      response: { data: { errorCode: "INVALID_PASSWORD", message: "Invalid password." } },
+    });
+
+    render(
+      <BrowserRouter>
+        <LoginPage />
+      </BrowserRouter>
+    );
+
+    const emailInput = screen.getByLabelText("Email address");
+    const passwordInput = screen.getByLabelText("Password");
+    fireEvent.change(emailInput, { target: { value: "admin@example.com" } });
+    fireEvent.change(passwordInput, { target: { value: "wrongpassword" } });
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
+
+    expect(await screen.findByText("Invalid password.")).toBeInTheDocument();
+    expect(passwordInput.className).toContain("input-error");
+    expect(emailInput.className).not.toContain("input-error");
+    expect(screen.queryByText("Invalid email address.")).not.toBeInTheDocument();
+  });
+
+  it("displays server error alert when a generic login error occurs", async () => {
+    mockLogin.mockRejectedValueOnce({
+      response: { data: { message: "Too many auth requests. Please wait." } },
     });
 
     render(
@@ -89,6 +135,6 @@ describe("LoginPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
 
     const errorAlert = await screen.findByRole("alert");
-    expect(errorAlert).toHaveTextContent("Invalid email or password");
+    expect(errorAlert).toHaveTextContent("Too many auth requests. Please wait.");
   });
 });

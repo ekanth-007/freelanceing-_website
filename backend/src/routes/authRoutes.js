@@ -71,11 +71,11 @@ router.post(
     const { email, password } = loginSchema.parse(req.body);
     const admin = await Admin.findOne({ email: email.trim().toLowerCase() });
     if (!admin || !admin.active) {
-      throw new AppError(401, "Invalid email or password.", "INVALID_CREDENTIALS");
+      throw new AppError(401, "Invalid email address.", "INVALID_EMAIL");
     }
     const ok = await bcrypt.compare(password, admin.passwordHash);
     if (!ok) {
-      throw new AppError(401, "Invalid email or password.", "INVALID_CREDENTIALS");
+      throw new AppError(401, "Invalid password.", "INVALID_PASSWORD");
     }
     admin.lastLoginAt = new Date();
     await admin.save();

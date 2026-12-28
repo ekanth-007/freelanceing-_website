@@ -64,6 +64,8 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -84,6 +86,7 @@ export default function LoginPage() {
 
   async function onSubmit(values) {
     setServerError("");
+    clearErrors();
     try {
       const signedInAdmin = await login(values);
       const next = location.state?.from?.pathname;
@@ -91,7 +94,15 @@ export default function LoginPage() {
         replace: true,
       });
     } catch (error) {
-      setServerError(apiErrorMessage(error, "Sign-in failed. Check your details and try again."));
+      const code = error?.response?.data?.errorCode;
+      const message = apiErrorMessage(error, "Sign-in failed. Check your details and try again.");
+      if (code === "INVALID_EMAIL") {
+        setError("email", { type: "server", message });
+      } else if (code === "INVALID_PASSWORD") {
+        setError("password", { type: "server", message });
+      } else {
+        setServerError(message);
+      }
     }
   }
 

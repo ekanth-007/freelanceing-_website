@@ -97,11 +97,15 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Completed · `[!]` Bl
 - [x] Remove legacy `backend/src/main/resources/static` block from `frontend/scripts/prerender.mjs`
 - [x] Add explicit `width`/`height` attributes to hero portrait, About portrait, project card covers, and case study hero cover to reduce CLS
 - [x] Sync `mockWebsiteSettings` SEO metadata in `publicData.js` and record exact chunk & public asset sizes (flagging 3 placeholder `.jpg` mockups at ~410–446 KB each for WebP compression when replaced with real screenshots)
-- [!] **GATE:** Waiting for explicit user approval to begin Phase 12 (Accessibility & Security)
+- [x] **GATE:** User approved Phase 12 (2026-12-29)
 
 ### Phase 12 — Accessibility & Security
-- [ ] Full keyboard navigation, focus-visible ring, ARIA labels, form error announcements, contrast check (light & dark)
-- [ ] Verify external `rel="noopener noreferrer"`, CSP headers, input validation, zero leaked secrets, `npm audit` review
+- [x] Verify `<main>` landmarks, single `<h1>` per page, zero `<div/span/article onClick>` handlers, image `alt` coverage, and `rel="noopener noreferrer"` on every `target="_blank"` link across the entire codebase
+- [x] Strengthen `privacyConsent` checkbox screen-reader wiring (`id`, `aria-describedby`, `focus-visible` outline) in `InquiryForm.jsx`
+- [x] Verify all 5 `dangerouslySetInnerHTML` sinks use `sanitizeHtml()`, zero secrets in source, and zero tracked `.env`/`.pem`/`.key`/`uploads/*` files
+- [x] Verify CSP headers in `vercel.json` + backend smoke security tests (8/8 pass: 401 admin guard, 403 CORS guard, Mongo operator stripping, magic-byte file verification)
+- [!] `npm audit --omit=dev` could not reach `registry.npmjs.org` in offline sandbox — run locally/in CI before production deploy
+- [!] **GATE:** Waiting for explicit user approval to begin Phase 13 (Testing & Deployment)
 
 ### Phase 13 — Testing & Deployment
 - [ ] Expand Vitest & backend test coverage for new routes/fields

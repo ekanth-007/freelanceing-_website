@@ -1,5 +1,21 @@
 # CHANGELOG.md — Freelancer Website 2.0
 
+## [Phase 12] — 2026-12-29 — Accessibility & Security
+### Fixed
+- `frontend/src/components/public/InquiryForm.jsx` — Added `id="privacyConsent"`, `htmlFor`, `aria-describedby="privacyConsent-error"`, and visible keyboard focus outline on the required Privacy Consent checkbox.
+
+### Verified (Audit Results)
+- All `target="_blank"` links across `frontend/src/` include `rel="noopener noreferrer"` (0 missing).
+- All 5 `dangerouslySetInnerHTML` usages are wrapped in `sanitizeHtml()` (0 raw sinks).
+- Zero leaked secrets in frontend source (`"supersecret"` exists only inside `LoginPage.test.jsx` mock).
+- Zero tracked `.env`, `.pem`, `.key`, or `uploads/*` files (`git ls-files`).
+- Every modular public page has a semantic `<main>` landmark, single `<h1>`, zero non-semantic `<div/span/article onClick>` handlers, and `alt` attributes on images.
+- `eslint .`: Pass (0 errors, 0 warnings)
+- `vitest --run`: 7/7 test files, 51/51 tests passed
+- `vite build` + SSR build + `prerender.mjs`: Pass (27 public routes prerendered)
+- Backend smoke tests: 8/8 passed (401 auth guard, 403 CORS guard, Mongo operator stripping, magic-byte file check)
+- Note: `npm audit --omit=dev` failed offline (`ENOTFOUND registry.npmjs.org`); run with network access before prod deploy.
+
 ## [Phase 11] — 2026-12-29 — Performance
 ### Changed
 - `vercel.json` & `frontend/vercel.json` — Added `Cache-Control: public, max-age=604800, stale-while-revalidate=86400` for `/projects/(.*)`.

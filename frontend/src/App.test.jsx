@@ -117,8 +117,16 @@ describe("freelance platform public site", () => {
     const floatingWhatsapp = screen.getByRole("link", { name: "Chat on WhatsApp" });
     expect(floatingWhatsapp).toHaveAttribute("href", "https://wa.me/918329274587");
 
-    const footerNote = screen.getByText(/full stack java & react development · pune, maharashtra, india/i);
+    const footerNote = screen.getByText(/freelance web development · pune, maharashtra, india/i);
     expect(footerNote.parentElement?.className).toContain("pb-24");
+
+    // Client-first section order: My Services appears before My Skills
+    const servicesHeading = screen.getByRole("heading", { name: "My Services" });
+    const skillsHeading = screen.getByRole("heading", { name: "My Skills" });
+    expect(
+      servicesHeading.compareDocumentPosition(skillsHeading) &
+        window.Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();

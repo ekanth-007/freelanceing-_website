@@ -1,9 +1,9 @@
 export const SITE_NAME = "Eknath Changade";
-export const SITE_TAGLINE = "Full Stack Java Developer · Pune";
+export const SITE_TAGLINE = "Freelance Java & React Developer · Pune";
 export const SITE_DESCRIPTION =
-  "Full Stack Java Developer building scalable, secure business websites, admin panels, booking/order systems, and REST APIs with Java, Spring Boot, and React.";
+  "Freelance developer in Pune building business websites, admin panels, booking/order systems, and REST APIs with Java, Spring Boot, and React for small businesses and startups.";
 export const DEFAULT_SEO_TITLE =
-  "Eknath Changade — Full Stack Java Developer | Spring Boot & React";
+  "Eknath Changade — Freelance Java & React Developer | Websites, Admin Panels & APIs";
 export const DEFAULT_SITE_URL = "https://freelanceing-website.vercel.app";
 
 export function resolveCanonicalSiteUrl(rawUrl) {
@@ -47,7 +47,7 @@ export const BASE_NAV_ITEMS = [
 ];
 
 export const FOOTER_BOTTOM_NOTE =
-  "Full Stack Java & React Development · Pune, Maharashtra, India";
+  "Freelance Web Development · Pune, Maharashtra, India";
 
 // Verified profile data (keep experience empty until confirmed).
 export const VERIFIED_EXPERIENCE = [];

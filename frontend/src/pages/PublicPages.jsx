@@ -900,8 +900,16 @@ export function HomePage() {
     [technologies.data, profile?.skills],
   );
   const visibleSkills = showAllSkills ? topSkills : topSkills.slice(0, 8);
-  const heroLeftTiles = ["Java", "Spring Boot", "React"];
-  const heroRightTiles = ["MySQL", "Git", "MongoDB"];
+  const heroLeftTiles = [
+    { label: "Business Sites", icon: Globe },
+    { label: "Admin Panels", icon: LayoutDashboard },
+    { label: "Booking Apps", icon: CalendarCheck },
+  ];
+  const heroRightTiles = [
+    { label: "Clear Scope", icon: ClipboardCheck },
+    { label: "Live Demos", icon: Eye },
+    { label: "Direct Chat", icon: MessageCircle },
+  ];
   const person = socialSchema(profile, settings);
   const site = websiteSchema(settings);
   const profService = professionalServiceSchema(settings, profile);
@@ -1003,32 +1011,36 @@ export function HomePage() {
               />
 
               {/* Fix: narrowed floating tiles and portrait slightly on sm/md (640-1024px) so tiles do not overlap shoulders. */}
-              {/* Left floating tech tiles */}
-              <div className="pointer-events-none absolute left-0 top-10 z-20 hidden flex-col gap-4 sm:flex lg:-left-2 lg:top-12 lg:gap-5">
-                {heroLeftTiles.map((label, idx) => (
+              {/* Left floating service outcome tiles */}
+              <div className="pointer-events-none absolute left-0 top-10 z-20 hidden flex-col gap-4 sm:flex lg:-left-4 lg:top-12 lg:gap-5">
+                {heroLeftTiles.map(({ label, icon: Icon }, idx) => (
                   <div
                     key={label}
-                    className={`flex w-[76px] flex-col items-center gap-1.5 rounded-2xl border border-black/15 bg-white/95 p-2.5 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.12)] backdrop-blur-md lg:w-[88px] lg:p-3 ${
+                    className={`flex w-[92px] flex-col items-center gap-1.5 rounded-2xl border border-black/15 bg-white/95 px-2 py-2.5 text-center shadow-[0_14px_34px_-12px_rgba(0,0,0,0.12)] backdrop-blur-md lg:w-[104px] lg:p-3 ${
                       idx === 1 ? "lg:ml-4 hero-tile-float-alt" : idx === 2 ? "lg:ml-2 hero-tile-float" : "hero-tile-float"
                     }`}
                   >
-                    <TechIcon name={label} className="size-7 lg:size-8" />
-                    <span className="text-[11px] font-medium text-[#111111] lg:text-xs">{label}</span>
+                    <span className="grid size-8 place-items-center rounded-xl bg-[#f2f2f2] text-black">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
+                    <span className="text-[11px] font-medium leading-tight text-[#111111] lg:text-xs">{label}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Right floating tech tiles */}
-              <div className="pointer-events-none absolute right-0 top-14 z-20 hidden flex-col gap-4 sm:flex lg:-right-2 lg:top-16 lg:gap-5">
-                {heroRightTiles.map((label, idx) => (
+              {/* Right floating freelance trust tiles */}
+              <div className="pointer-events-none absolute right-0 top-14 z-20 hidden flex-col gap-4 sm:flex lg:-right-4 lg:top-16 lg:gap-5">
+                {heroRightTiles.map(({ label, icon: Icon }, idx) => (
                   <div
                     key={label}
-                    className={`flex w-[76px] flex-col items-center gap-1.5 rounded-2xl border border-black/15 bg-white/95 p-2.5 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.12)] backdrop-blur-md lg:w-[88px] lg:p-3 ${
+                    className={`flex w-[92px] flex-col items-center gap-1.5 rounded-2xl border border-black/15 bg-white/95 px-2 py-2.5 text-center shadow-[0_14px_34px_-12px_rgba(0,0,0,0.12)] backdrop-blur-md lg:w-[104px] lg:p-3 ${
                       idx === 1 ? "lg:mr-1 hero-tile-float" : "hero-tile-float-alt"
                     }`}
                   >
-                    <TechIcon name={label} className="size-7 lg:size-8" />
-                    <span className="text-[11px] font-medium text-[#111111] lg:text-xs">{label}</span>
+                    <span className="grid size-8 place-items-center rounded-xl bg-[#f2f2f2] text-black">
+                      <Icon size={17} aria-hidden="true" />
+                    </span>
+                    <span className="text-[11px] font-medium leading-tight text-[#111111] lg:text-xs">{label}</span>
                   </div>
                 ))}
               </div>
@@ -1046,140 +1058,10 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* Band 2: My Skills card + About Me + 3 truthful highlights */}
-        <section className="border-b border-[var(--color-rule)] bg-[#f6f6f6]">
-          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1.08fr_1.08fr_0.72fr] lg:items-center lg:gap-10 lg:py-20">
-            {/* My Skills card */}
-            <ScrollReveal>
-              <div className="rounded-2xl border border-black/15 bg-white p-6 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.12)] sm:p-7">
-                <div className="flex items-center gap-3.5">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f0f0f0] text-[#1f1f1f] ring-1 ring-black/18">
-                    <Code2 size={20} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h2 className="text-2xl font-semibold tracking-tight text-black">
-                      My Skills
-                    </h2>
-                    <p className="text-sm text-[#525252]">
-                      Technologies I Work With
-                    </p>
-                  </div>
-                </div>
-                <QueryState query={technologies} label="skills" />
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {visibleSkills.map((skill) => (
-                    <div
-                      key={skill}
-                      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-black/12 bg-[#f2f2f2] px-2 py-3.5 text-center transition-colors motion-reduce:transition-none hover:border-black/40 hover:bg-[#e5e5e5]"
-                    >
-                      <TechIcon name={skill} className="size-7" />
-                      <span className="text-xs font-medium leading-tight text-[#111111]">
-                        {skill.replace(" (ES6+)", "")}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                {topSkills.length > 8 && (
-                  <div className="mt-6 flex justify-center">
-                    <PublicButton
-                      type="button"
-                      size="sm"
-                      aria-expanded={showAllSkills}
-                      onClick={() => setShowAllSkills((open) => !open)}
-                    >
-                      {showAllSkills ? "Show Fewer Skills" : "View All Skills"}{" "}
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </PublicButton>
-                  </div>
-                )}
-              </div>
-            </ScrollReveal>
-
-            {/* About Me column */}
-            <ScrollReveal delayMs={80}>
-              <div className="lg:px-2">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.4)]">
-                    <User size={19} aria-hidden="true" />
-                  </span>
-                  <h2 className="text-[28px] font-semibold leading-tight text-black">
-                    About Me
-                  </h2>
-                </div>
-                <p className="mt-4 text-base leading-7 text-[#404040]">
-                  I studied Information Technology and trained in Full Stack Java. I enjoy turning messy, manual work into simple screens that people can actually use.
-                </p>
-                <ul className="mt-5 space-y-2.5 text-base text-[#1f1f1f]">
-                  <li className="flex items-center gap-2.5">
-                    <Check size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
-                    <span>Full Stack Java &amp; React Developer</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
-                    <span>Available for Freelance Projects</span>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
-                    <span>Direct Contact &amp; Clear Scope</span>
-                  </li>
-                </ul>
-                <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-                  <Link
-                    to="/about"
-                    className="inline-flex items-center gap-1.5 text-base font-medium text-[#404040] transition-colors motion-reduce:transition-none hover:text-black"
-                  >
-                    More about me <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                  <span
-                    className="select-none text-2xl italic tracking-wide text-[#404040]"
-                    style={{ fontFamily: "'Segoe Script', 'Brush Script MT', Georgia, serif" }}
-                    aria-hidden="true"
-                  >
-                    {SITE_NAME}
-                  </span>
-                </div>
-              </div>
-            </ScrollReveal>
-
-            {/* Right highlight column (truthful non-numeric points) */}
-            <ScrollReveal delayMs={140}>
-              <div className="flex flex-col gap-6 border-t border-[var(--color-rule)] pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-                <div className="flex items-center gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
-                    <MessageCircle size={22} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-lg font-semibold text-black">Direct</p>
-                    <p className="text-sm text-[#525252]">Talk to your developer</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
-                    <ClipboardCheck size={22} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-lg font-semibold text-black">Clear</p>
-                    <p className="text-sm text-[#525252]">Scope &amp; price upfront</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
-                    <Eye size={22} aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-lg font-semibold text-black">Visible</p>
-                    <p className="text-sm text-[#525252]">Working demos on the way</p>
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
-        </section>
-
-        {/* Band 3: My Services */}
+        {/* Band 2: My Services (client-first: what you can hire me for) */}
         <section
           id="services-preview"
-          className="scroll-mt-24 border-b border-[var(--color-rule)] bg-white"
+          className="scroll-mt-24 border-b border-[var(--color-rule)] bg-[#f6f6f6]"
         >
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
             <ScrollReveal>
@@ -1193,7 +1075,7 @@ export function HomePage() {
                       My Services
                     </h2>
                     <p className="mt-0.5 text-base text-[#525252]">
-                      What I Offer
+                      What I can build for your business
                     </p>
                   </div>
                 </div>
@@ -1228,9 +1110,9 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* 3 Projects (hide section when there are none) */}
+        {/* Band 3: 3 Projects (visual proof right after services) */}
         {(projects.isPending || projectItems.length > 0) && (
-          <section className="scroll-mt-24 border-b border-[var(--color-rule)] bg-[#f6f6f6]">
+          <section className="scroll-mt-24 border-b border-[var(--color-rule)] bg-white">
             <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
               <ScrollReveal>
                 <PublicSectionHeading
@@ -1279,8 +1161,8 @@ export function HomePage() {
           </section>
         )}
 
-        {/* Workflow & FAQs */}
-        <section className="border-b border-[var(--color-rule)] bg-white">
+        {/* Band 4: Workflow & FAQs */}
+        <section className="border-b border-[var(--color-rule)] bg-[#f6f6f6]">
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
             <ScrollReveal>
               <div className="grid gap-10 lg:grid-cols-2">
@@ -1294,7 +1176,7 @@ export function HomePage() {
                     {SERVICE_PROCESS_STEPS.map((step, index) => (
                       <li
                         key={step}
-                        className="flex items-center gap-3 rounded-2xl border border-black/12 bg-[#f6f6f6] p-4"
+                        className="flex items-center gap-3 rounded-2xl border border-black/12 bg-white p-4"
                       >
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-xs font-semibold text-white">
                           0{index + 1}
@@ -1309,8 +1191,8 @@ export function HomePage() {
                     eyebrow="FAQ"
                     title="Common questions"
                     description="Quick answers before we start a conversation."
-                    linkTo="/services"
-                    linkLabel="Explore services"
+                    linkTo="/pricing"
+                    linkLabel="View starting prices"
                   />
                   <div className="grid gap-2.5">
                     {SERVICE_FAQS.slice(0, 3).map((faq) => (
@@ -1327,6 +1209,136 @@ export function HomePage() {
                         </p>
                       </details>
                     ))}
+                  </div>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* Band 5: About Me + 3 truthful highlights + My Skills card */}
+        <section className="border-b border-[var(--color-rule)] bg-white">
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1.08fr_1.08fr_0.72fr] lg:items-center lg:gap-10 lg:py-20">
+            {/* About Me column */}
+            <ScrollReveal>
+              <div className="lg:px-2">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.4)]">
+                    <User size={19} aria-hidden="true" />
+                  </span>
+                  <h2 className="text-[28px] font-semibold leading-tight text-black">
+                    About Me
+                  </h2>
+                </div>
+                <p className="mt-4 text-base leading-7 text-[#404040]">
+                  I&apos;m Eknath, a freelance developer in Pune. I enjoy turning messy, manual business work into simple websites and apps that people can actually use.
+                </p>
+                <ul className="mt-5 space-y-2.5 text-base text-[#1f1f1f]">
+                  <li className="flex items-center gap-2.5">
+                    <Check size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
+                    <span>Freelance Web &amp; App Developer</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <Check size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
+                    <span>Available for Freelance Projects</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <Check size={18} className="shrink-0 text-[#16a34a]" aria-hidden="true" />
+                    <span>Direct Contact &amp; Clear Scope</span>
+                  </li>
+                </ul>
+                <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+                  <Link
+                    to="/about"
+                    className="inline-flex items-center gap-1.5 text-base font-medium text-[#404040] transition-colors motion-reduce:transition-none hover:text-black"
+                  >
+                    More about me <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                  <span
+                    className="select-none text-2xl italic tracking-wide text-[#404040]"
+                    style={{ fontFamily: "'Segoe Script', 'Brush Script MT', Georgia, serif" }}
+                    aria-hidden="true"
+                  >
+                    {SITE_NAME}
+                  </span>
+                </div>
+              </div>
+            </ScrollReveal>
+
+            {/* My Skills card */}
+            <ScrollReveal delayMs={80}>
+              <div className="rounded-2xl border border-black/15 bg-white p-6 shadow-[0_18px_45px_-20px_rgba(0,0,0,0.12)] sm:p-7">
+                <div className="flex items-center gap-3.5">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#f0f0f0] text-[#1f1f1f] ring-1 ring-black/18">
+                    <Code2 size={20} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="text-2xl font-semibold tracking-tight text-black">
+                      My Skills
+                    </h2>
+                    <p className="text-sm text-[#525252]">
+                      Tools behind your project
+                    </p>
+                  </div>
+                </div>
+                <QueryState query={technologies} label="skills" />
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {visibleSkills.map((skill) => (
+                    <div
+                      key={skill}
+                      className="flex flex-col items-center justify-center gap-2 rounded-xl border border-black/12 bg-[#f2f2f2] px-2 py-3.5 text-center transition-colors motion-reduce:transition-none hover:border-black/40 hover:bg-[#e5e5e5]"
+                    >
+                      <TechIcon name={skill} className="size-7" />
+                      <span className="text-xs font-medium leading-tight text-[#111111]">
+                        {skill.replace(" (ES6+)", "")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                {topSkills.length > 8 && (
+                  <div className="mt-6 flex justify-center">
+                    <PublicButton
+                      type="button"
+                      size="sm"
+                      aria-expanded={showAllSkills}
+                      onClick={() => setShowAllSkills((open) => !open)}
+                    >
+                      {showAllSkills ? "Show Fewer Skills" : "View All Skills"}{" "}
+                      <ArrowRight size={15} aria-hidden="true" />
+                    </PublicButton>
+                  </div>
+                )}
+              </div>
+            </ScrollReveal>
+
+            {/* Right highlight column (truthful non-numeric points) */}
+            <ScrollReveal delayMs={140}>
+              <div className="flex flex-col gap-6 border-t border-[var(--color-rule)] pt-7 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                <div className="flex items-center gap-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
+                    <MessageCircle size={22} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-lg font-semibold text-black">Direct</p>
+                    <p className="text-sm text-[#525252]">Talk to your developer</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
+                    <ClipboardCheck size={22} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-lg font-semibold text-black">Clear</p>
+                    <p className="text-sm text-[#525252]">Scope &amp; price upfront</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#f2f2f2] text-black ring-1 ring-black/15">
+                    <Eye size={22} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-lg font-semibold text-black">Visible</p>
+                    <p className="text-sm text-[#525252]">Working demos on the way</p>
                   </div>
                 </div>
               </div>
@@ -2566,13 +2578,20 @@ export function PortfolioDetailPage() {
                 </PublicButton>
               </div>
               {project.coverMediaId && (
-                <div className="mt-8 aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-rule)] bg-[var(--color-paper-2)]">
-                  <MediaImage
-                    id={project.coverMediaId}
-                    alt={project.title}
-                    className="size-full object-cover"
-                  />
-                </div>
+                <figure className="mt-8">
+                  <div className="aspect-[16/9] overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-rule)] bg-[var(--color-paper-2)]">
+                    <MediaImage
+                      id={project.coverMediaId}
+                      alt={project.title}
+                      className="size-full object-cover"
+                    />
+                  </div>
+                  {isDemo && (
+                    <figcaption className="mt-2 text-xs text-[var(--color-muted)]">
+                      Concept UI preview mockup — open Live demo (when available) to view the deployed app.
+                    </figcaption>
+                  )}
+                </figure>
               )}
 
               <div className="mt-9 grid gap-10 lg:grid-cols-[1fr_20rem]">

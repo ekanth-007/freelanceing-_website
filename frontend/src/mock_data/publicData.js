@@ -22,10 +22,10 @@ export const mockWebsiteSettings = {
 export const mockProfile = {
   id: "mock-profile-1",
   fullName: "Eknath Changade",
-  professionalTitle: "Full Stack Java Developer",
-  tagline: "Full Stack Java Developer · Pune",
+  professionalTitle: "Freelance Java & React Developer",
+  tagline: "Freelance Java & React Developer · Pune",
   biographyHtml:
-    "<h2>About Me</h2><p>Hello! I'm Eknath Changade, a Full Stack Java Developer based in Pune, Maharashtra, India. I build practical, scalable, and secure web applications using Java, Spring Boot, MySQL, MongoDB, and React.js.</p><p>Whether you need a business website, an admin panel, a booking/order system, or a REST API, I focus on clear communication, simple handover, and reliable code.</p>",
+    "<h2>About Me</h2><p>Hello! I'm Eknath Changade, a Freelance Java &amp; React Developer based in Pune, Maharashtra, India. I build practical, scalable, and secure web applications using Java, Spring Boot, MySQL, MongoDB, and React.js.</p><p>Whether you need a business website, an admin panel, a booking/order system, or a REST API, I focus on clear communication, simple handover, and reliable code.</p>",
   email: "freelacingeknath2000@gmail.com",
   phone: "",
   location: "Pune, Maharashtra, India",

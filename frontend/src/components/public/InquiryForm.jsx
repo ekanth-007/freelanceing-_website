@@ -546,11 +546,16 @@ export default function InquiryForm({ quote = false }) {
       {/* Required Privacy Consent Checkbox (shown on Contact form and Quote Step 5) */}
       {(!quote || step === 4) && (
         <div className="space-y-1">
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-6 text-[var(--pub-ink-2)]">
+          <label
+            htmlFor="privacyConsent"
+            className="flex cursor-pointer items-start gap-2.5 text-sm leading-6 text-[var(--pub-ink-2)]"
+          >
             <input
+              id="privacyConsent"
               type="checkbox"
-              className="mt-1 size-4 shrink-0 rounded border-[var(--pub-border-strong)] accent-[var(--pub-primary)]"
+              className="mt-1 size-4 shrink-0 rounded border-[var(--pub-border-strong)] accent-[var(--pub-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pub-primary)]"
               aria-invalid={Boolean(errors.privacyConsent)}
+              aria-describedby={errors.privacyConsent ? "privacyConsent-error" : undefined}
               {...register("privacyConsent")}
             />
             <span>
@@ -572,7 +577,11 @@ export default function InquiryForm({ quote = false }) {
             </span>
           </label>
           {errors.privacyConsent && (
-            <span role="alert" className="block text-xs text-[var(--pub-bad)]">
+            <span
+              id="privacyConsent-error"
+              role="alert"
+              className="block text-xs text-[var(--pub-bad)]"
+            >
               {errors.privacyConsent.message}
             </span>
           )}

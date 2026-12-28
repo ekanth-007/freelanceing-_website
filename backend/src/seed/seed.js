@@ -373,9 +373,7 @@ async function seed() {
       active: true,
       customQuote: false,
       displayOrder: 1,
-      timeline: "7–10 days (est.)",
       revisions: "1 revision round",
-      paymentTerms: "50% advance, 50% on delivery",
       prices: [{ currency: "INR", amount: 8000, billingType: "ONE_TIME", billingLabel: "per Project" }],
       features: [
         { featureText: "Up to 5 pages", included: true },
@@ -396,9 +394,7 @@ async function seed() {
       active: true,
       customQuote: false,
       displayOrder: 2,
-      timeline: "3–4 weeks (est.)",
       revisions: "2 revision rounds",
-      paymentTerms: "40% advance, 30% demo, 30% launch",
       prices: [{ currency: "INR", amount: 25000, billingType: "ONE_TIME", billingLabel: "per Project" }],
       features: [
         { featureText: "Custom React.js frontend", included: true },
@@ -424,9 +420,7 @@ async function seed() {
       active: true,
       customQuote: false,
       displayOrder: 3,
-      timeline: "4–6 weeks (est.)",
       revisions: "3 revision rounds",
-      paymentTerms: "Milestone-based (in quote)",
       prices: [{ currency: "INR", amount: 50000, billingType: "ONE_TIME", billingLabel: "Per Project" }],
       features: [
         { featureText: "Custom full-stack architecture", included: true },

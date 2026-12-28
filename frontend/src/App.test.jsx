@@ -54,13 +54,13 @@ describe("freelance platform public site", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: /websites and web apps that make your business easier to run\./i },
+        { name: /building digital solutions that help your business grow\./i },
         { timeout: 5000 },
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "I build business websites, admin panels and booking or ordering systems for small businesses and startups.",
+        /I build professional business websites, custom web applications, admin dashboards, booking systems, and REST APIs using modern technologies\./i,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/what i build with/i)).not.toBeInTheDocument();
@@ -69,7 +69,7 @@ describe("freelance platform public site", () => {
     expect(screen.queryByText("Java, Spring Boot, MySQL, React")).not.toBeInTheDocument();
     expect(screen.queryByText(/screenshot coming soon/i)).not.toBeInTheDocument();
 
-    const quoteLinks = screen.getAllByRole("link", { name: /get a free quote/i });
+    const quoteLinks = screen.getAllByRole("link", { name: /start a project/i });
     expect(quoteLinks.length).toBeGreaterThanOrEqual(2);
     expect(quoteLinks.every((link) => link.getAttribute("href") === "/quote")).toBe(true);
 
@@ -128,6 +128,12 @@ describe("freelance platform public site", () => {
         window.Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
 
+    // Phase 02 required sections present
+    expect(screen.getByRole("heading", { name: "Why Work With Me" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My Development Process" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Project Highlights" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Common Questions" })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute("aria-expanded", "true");
@@ -164,12 +170,16 @@ describe("freelance platform public site", () => {
     expect(screen.getByText(/I need bookings or orders online\./)).toBeInTheDocument();
     expect(screen.getByText("A booking or ordering system")).toBeInTheDocument();
 
-    // 4-item grid
+    // 4-item / business client benefits + client project benefits
     expect(screen.getByRole("heading", { name: "Why work with me" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Direct contact" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Clear scope" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Visible progress" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Proper handover" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What Every Project Gets" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My Journey" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My Development Philosophy" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My Working Process" })).toBeInTheDocument();
 
     // Short story & resume download link (no CGPA exposed on client-facing About page)
     expect(
@@ -201,14 +211,16 @@ describe("freelance platform public site", () => {
     )).toBe(true);
   });
 
-  it("shows 3 featured projects on Home and all projects on Work with Demo / Concept badges", async () => {
+  it("shows 3 featured projects on Home and all projects on Work with accurate status badges and filters", async () => {
     const mockProjects = resolveMockPublicData("/public/portfolio");
     const { unmount } = render(<App />);
 
     for (const project of mockProjects.slice(0, 3)) {
       expect(await screen.findByRole("heading", { name: project.title })).toBeInTheDocument();
     }
-    expect(screen.getAllByText("Demo / Concept").length).toBe(3);
+    // Career Connect (Demo Project), Hospital & PDF-to-Word (Personal Project)
+    expect(screen.getAllByText("Demo Project").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Personal Project").length).toBeGreaterThanOrEqual(2);
     unmount();
 
     window.history.pushState({}, "", "/portfolio");
@@ -216,7 +228,9 @@ describe("freelance platform public site", () => {
     for (const project of mockProjects) {
       expect((await screen.findAllByRole("heading", { name: project.title })).length).toBeGreaterThanOrEqual(1);
     }
-    expect(screen.getAllByText("Demo / Concept").length).toBe(mockProjects.length);
+    expect(screen.getAllByText("Concept Project").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole("button", { name: "Concept Project" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Filter projects by status" })).toBeInTheDocument();
     await waitFor(() => {
       const desc = document.querySelector('meta[name="description"]')?.getAttribute("content") || "";
       expect(desc).toMatch(/Career Connect Portal/);
@@ -229,11 +243,15 @@ describe("freelance platform public site", () => {
     const { unmount } = render(<App />);
 
     expect(await screen.findByRole("heading", { name: "Career Connect Portal" })).toBeInTheDocument();
-    expect(screen.getByText("Demo / Concept Project")).toBeInTheDocument();
+    expect(screen.getAllByText("Demo Project").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("heading", { name: "Project objective" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Problem" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Solution" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Features" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Architecture" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Screenshots" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Challenges" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Implementation details" })).toBeInTheDocument();
     const liveDemoLinks = screen.getAllByRole("link", { name: /live demo/i });
     expect(liveDemoLinks.length).toBeGreaterThanOrEqual(1);
     expect(
@@ -246,6 +264,9 @@ describe("freelance platform public site", () => {
     expect(await screen.findByRole("heading", { name: "Backend API & Existing Project Help" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Who it is for" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "What is included" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Business problem" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Proposed solution" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Relevant project examples" })).toBeInTheDocument();
     serviceView.unmount();
 
     // Old URL redirects to new matching detail page
@@ -286,12 +307,12 @@ describe("freelance platform public site", () => {
     expect(screen.getByText("Starting at ₹50,000")).toBeInTheDocument();
     expect(screen.queryByText(/\.00/)).not.toBeInTheDocument();
 
-    // Estimated timeline and payment terms clearly displayed on pricing cards
-    expect(screen.getAllByText("Timeline").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText("Payment terms").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText("7–10 days (est.)").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("50% advance, 50% on delivery")).toBeInTheDocument();
+    // No invented fixed delivery times or payment terms under wrong labels
+    expect(screen.queryByText("Payment terms")).not.toBeInTheDocument();
     expect(screen.getByText("Advanced API development")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Revision policy" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /support & handover policy/i })).toBeInTheDocument();
+    expect(screen.getAllByText("Based on scope").length).toBeGreaterThanOrEqual(3);
 
     // Confirmed fields not repeated as "Confirmed with quote"; single line below cards
     expect(screen.queryByText("Confirmed with quote")).not.toBeInTheDocument();
@@ -321,15 +342,22 @@ describe("freelance platform public site", () => {
     expect(screen.getByText("Starting at ₹8,000")).toBeInTheDocument();
   });
 
-  it("publishes accurate privacy disclosures for GTM, analytics, cookies, Turnstile, and attachments", async () => {
+  it("publishes accurate privacy disclosures and terms & conditions page", async () => {
     window.history.pushState({}, "", "/privacy");
-    render(<App />);
+    const { unmount } = render(<App />);
 
     expect(await screen.findByRole("heading", { name: /privacy policy/i })).toBeInTheDocument();
     expect(screen.getByText(/GTM-TTWXJKXL/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /file attachments/i })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /google tag manager, analytics & cookies/i })).toBeInTheDocument();
     expect(screen.getByText(/Cloudflare Turnstile/)).toBeInTheDocument();
+    unmount();
+
+    window.history.pushState({}, "", "/terms");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: /terms & conditions/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /revisions/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /support & maintenance/i })).toBeInTheDocument();
   });
 
   it("validates the 5-step quote wizard and attachments before any submission", async () => {
@@ -413,6 +441,10 @@ describe("freelance platform public site", () => {
     fireEvent.change(screen.getByLabelText("How can I help?"), {
       target: { value: "I would like to discuss a new business website project." },
     });
+    expect(screen.getByLabelText(/project type/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/budget range/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/expected timeline/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /privacy policy/i }));
     const submit = await screen.findByRole("button", { name: /send message/i });
     await waitFor(() => expect(submit).not.toBeDisabled());
     fireEvent.click(submit);
@@ -434,6 +466,7 @@ describe("freelance platform public site", () => {
     fireEvent.change(screen.getByLabelText("How can I help?"), {
       target: { value: "This is a spam inquiry from a temp address." },
     });
+    fireEvent.click(screen.getByRole("checkbox", { name: /privacy policy/i }));
     const submit = await screen.findByRole("button", { name: /send message/i });
     await waitFor(() => expect(submit).not.toBeDisabled());
     fireEvent.click(submit);

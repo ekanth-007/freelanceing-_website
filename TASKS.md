@@ -25,64 +25,79 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Completed · `[!]` Bl
 - [x] Fix SSR/client theme default mismatch (`light` default) and dynamically sync `<meta name="theme-color">`
 - [x] Extract `PublicHeader`, `PublicFooter`, `FloatingWhatsApp`, `SocialIcons`, `Badge`, `Breadcrumbs`, `PageHeading`, `StateViews`, and upgrade `Button`, `Card`, `SectionHeading`
 - [x] Upgrade `PublicNotFoundPage` (404) and `RouteFallback` loading state to semantic `--pub-*` tokens
-- [!] **GATE:** Waiting for explicit user approval to begin Phase 02 (Home Page)
+- [x] **GATE:** User approved Phase 02 (2026-12-29)
 
 ### Phase 02 — Home Page
-- [ ] Split `HomePage.jsx` out of monolithic `PublicPages.jsx`
-- [ ] Verify/align all 12 sections (Hero, Intro, CTAs, Services, Featured Portfolio, Why Work With Me, Development Process, Tech & Skills, Project Highlights, Genuine Testimonials when available, FAQ, Contact CTA)
-- [ ] Confirm hero headline & CTA copy choice with owner
+- [x] Extract shared building blocks (`SeoHead`, `schemaBuilders`, `MediaImage`, `ServiceCard`, `ProjectCard`, `FaqAccordion`, `ProcessSteps`)
+- [x] Split modular semantic `frontend/src/pages/public/HomePage.jsx` (5.78 kB gzipped chunk vs 29.41 kB monolithic `PublicPages`)
+- [x] Implement all 12 Phase 02 sections (Hero, Introduction, CTAs, Services Overview, Featured Portfolio, Why Work With Me, Development Process, Project Highlights, Technologies & Skills, Genuine Testimonials guard, FAQ with `FAQPage` JSON-LD, Deep Navy Contact CTA)
+- [x] Align hero heading (`"Building Digital Solutions That Help Your Business Grow."`) and CTAs (`Start a Project`, `View My Work`, `WhatsApp me`)
+- [x] Wire lazy route in `AppRoutes.jsx` and update/expand `App.test.jsx`
+- [x] **GATE:** User approved Phase 03 (2026-12-29)
 
 ### Phase 03 — About Page
-- [ ] Split `AboutPage.jsx`
-- [ ] Add `My Journey`, `My Development Philosophy`, `My Working Process`
-- [ ] Add two distinct sections: **For Business Clients** and **For Client Projects** (zero marketplace language)
-- [ ] Keep verified education/training only (CGPA kept off client-facing About page)
+- [x] Split modular semantic `frontend/src/pages/public/AboutPage.jsx` (5.36 kB gzipped chunk)
+- [x] Add `My Journey`, `My Development Philosophy`, `My Working Process`, and breadcrumbs
+- [x] Add two distinct benefit sections: **For Business Clients** and **For Client Projects** (zero marketplace language)
+- [x] Keep verified education/training only (CGPA kept off client-facing About page)
+- [x] **GATE:** User approved Phase 04 (2026-12-29)
 
 ### Phase 04 — Services Module
-- [ ] Split `ServicesPage.jsx`, `ServiceDetailPage.jsx`, and reusable `ServiceCard.jsx`
-- [ ] Complete all 6 services with Overview, Business Problem, Proposed Solution, Key Features, Tech Stack, Development Process, Deliverables, Relevant Project Examples, FAQ, Request a Quote CTA
-- [ ] Verify legacy slug redirects remain intact
+- [x] Split modular semantic `frontend/src/pages/public/ServicesPage.jsx` (2.32 kB gzipped) and `ServiceDetailPage.jsx` (4.05 kB gzipped)
+- [x] Add `frontend/src/lib/serviceContent.js` mapping real Business Problem, Proposed Solution, and Relevant Project Examples for all 6 visible services
+- [x] Complete all 10 Phase 04 detail sections (Overview, Business Problem, Proposed Solution, Features, Tech Stack, Development Process, Deliverables, Relevant Project Examples, FAQ with `FAQPage` JSON-LD, Sticky Request a Quote CTA)
+- [x] Verify legacy slug redirects (`/services/backend-and-apis` → `/services/backend-api-and-existing-project-help`) remain intact
+- [x] **GATE:** User approved Phase 05 (2026-12-29)
 
 ### Phase 05 — Portfolio Module
-- [ ] Split `PortfolioPage.jsx` and `ProjectCard.jsx`
-- [ ] Standardize accurate status badges: `Completed Project`, `Personal Project`, `Demo Project`, `Concept Project`
-- [ ] Verify search, category filtering, tech tags, and live demo links
+- [x] Split modular semantic `frontend/src/pages/public/PortfolioPage.jsx` (2.47 kB gzipped chunk)
+- [x] Add `frontend/src/lib/projectMeta.js` standardizing accurate status badges (`Completed Project`, `Personal Project`, `Demo Project`, `Concept Project`) across `ProjectCard` and Portfolio page
+- [x] Add category filters, status filters, live search, result count, clear-filters reset, and empty/error states
 - [!] Replace placeholder concept mockups in `frontend/public/projects/` with real screenshots (awaiting owner assets)
+- [x] **GATE:** User approved Phase 06 (2026-12-29)
 
 ### Phase 06 — Case Studies
-- [ ] Split `PortfolioDetailPage.jsx`
-- [ ] Render all 15 structured case study sections (Overview, Objective, Problem, Solution, Features, Frontend, Backend, Database, Architecture, Screenshots, Challenges, Implementation Details, Demo Link, Related Projects, Contact CTA)
-- [!] Populate missing verified details for 3 sparse projects (awaiting owner input)
+- [x] Split modular semantic `frontend/src/pages/public/PortfolioDetailPage.jsx` (3.74 kB gzipped chunk)
+- [x] Add `splitTechnologiesByLayer()` in `projectMeta.js` to group verified technologies into Frontend / Backend / Database
+- [x] Render all 15 structured case study sections (Overview, Objective, Problem, Solution, Features, Frontend, Backend, Database, Architecture, Screenshots, Challenges, Implementation Details, Demo Link, Related Projects, Contact CTA) with honest pending notices where owner data is absent
+- [!] Populate missing verified details for sparse projects (`PDF-to-Word`, `Physiotherapy`, `Sacred & Spiritual E-commerce`) and upload authentic screenshots (awaiting owner input)
+- [x] **GATE:** User approved Phase 07 (2026-12-29)
 
 ### Phase 07 — Pricing Module
-- [ ] Split `PricingPage.jsx` and `PricingCard.jsx`
-- [ ] Preserve `₹8,000`, `₹25,000`, `₹50,000` starting prices
-- [ ] Include deliverables, revision policy, support policy, comparison table, INR/USD toggle, scope-dependent notice
-- [!] Confirm or remove uncommitted `est.` delivery timelines & payment splits (awaiting owner approval)
+- [x] Split modular semantic `frontend/src/components/public/PricingCard.jsx` and `frontend/src/pages/public/PricingPage.jsx` (2.97 kB gzipped)
+- [x] Preserve `₹8,000`, `₹25,000`, `₹50,000` starting prices with INR/USD toggle and custom quote CTA
+- [x] Remove unapproved fixed `est.` delivery times / payment splits from `publicData.js` and `seed.js`; display honest scope-dependent timeline wording (`"Based on scope"` / `"Timeline and payment terms are confirmed in your quote."`)
+- [x] Add explicit **Revision policy** and **Support & handover policy** sections (no unlimited promises)
+- [x] **GATE:** User approved Phase 08 (2026-12-29)
 
 ### Phase 08 — Contact & Lead Generation
-- [ ] Extract `emailValidation.js`, `FormField.jsx`, `InquiryForm.jsx`, `TurnstileWidget.jsx`
-- [ ] Add optional `Project Type`, `Budget Range`, `Expected Timeline` and required `Privacy Consent` checkbox to Contact form (and consent to Quote form)
-- [ ] Mirror optional consent/fields safely in backend `publicRoutes.js` & `Inquiry` model
-- [!] Configure outbound email delivery (awaiting owner provider & env secrets)
-- [!] Resolve Vercel serverless persistent attachment storage (awaiting owner decision on object storage vs disabling disk uploads on serverless)
+- [x] Extract `emailValidation.js`, `FormField.jsx`, `TurnstileWidget.jsx`, `InquiryForm.jsx`, `ContactPage.jsx` (1.26 kB gzipped), and `QuotePage.jsx` (0.96 kB gzipped)
+- [x] Add optional `Project Type`, `Budget Range`, `Expected Timeline` and required **Privacy Consent** checkbox to Contact form (and required Privacy Consent to Quote Step 5)
+- [x] Persist optional `projectType`, `budgetRange`, `expectedTimeline`, `privacyConsent` safely in `backend/src/models/Inquiry.js` and `backend/src/routes/publicRoutes.js`
+- [!] Configure outbound email delivery (awaiting owner provider & Vercel env secrets — NOT claimed operational)
+- [!] Resolve Vercel serverless persistent attachment storage (awaiting owner decision on cloud object storage vs disabling disk uploads on serverless)
+- [x] **GATE:** User approved Phase 09 (2026-12-29)
 
 ### Phase 09 — Trust & Legal
-- [ ] Create `/terms` (Terms & Conditions draft, marked for owner review)
-- [ ] Add `/terms` to routes, prerender script, sitemap, and footer
-- [ ] Review `/privacy`, FAQ, engagement process, revision & support info
+- [x] Split modular semantic `frontend/src/pages/public/PrivacyPage.jsx` (1.75 kB gzipped) and create `TermsPage.jsx` (1.60 kB gzipped) at `/terms`
+- [x] Add `/terms` to `AppRoutes.jsx`, `PublicFooter.jsx`, `InquiryForm.jsx` consent sentence, `prerender.mjs`, and `sitemap.xml` (27 routes prerendered)
+- [x] Keep honest legal review disclaimer on `/terms` (no unapproved legal guarantees)
 - [!] Enable `SHOW_REVIEWS` only once genuine owner-verified testimonials are provided
+- [x] **GATE:** User approved Phase 10 (2026-12-29)
 
 ### Phase 10 — SEO
-- [ ] Extract `SeoHead.jsx` & `schemaBuilders.js`
-- [ ] Verify unique titles, descriptions, canonicals, OG/Twitter tags, JSON-LD (including `FAQPage` & `BreadcrumbList`), `sitemap.xml`, `robots.txt`, `llms.txt`
-- [ ] Verify local SEO targeting (`Freelance Java Developer Pune`, `Freelance React Developer Pune`, etc.)
+- [x] Verify unique titles, descriptions, canonicals, OG/Twitter tags, `author`, `geo.region`/`geo.placename` local Pune meta, and JSON-LD (`Person`, `WebSite`, `ProfessionalService` with `serviceType`, `BreadcrumbList`, `FAQPage`, `SoftwareApplication`)
+- [x] Align `frontend/public/llms.txt` and dynamic `sitemap.xml` generation (`prerender.mjs`) to the 6 canonical services + `/terms` (verified against `dist/sitemap.xml`)
+- [x] Verify natural keyword alignment (`Freelance Java Developer Pune`, `Freelance React Developer Pune`, `Website Development Services`, `Admin Panel Development`, `Spring Boot REST APIs`) — zero ranking guarantees claimed
 - [!] Update canonical URL/email only if owner provides corrected owned addresses
+- [x] **GATE:** User approved Phase 11 (2026-12-29)
 
 ### Phase 11 — Performance
-- [ ] Add `Cache-Control` headers for `/projects/(.*)` in `vercel.json`
-- [ ] Remove legacy `backend/src/main/resources/static` block from `frontend/scripts/prerender.mjs`
-- [ ] Audit bundle sizes, lazy loading, image dimensions, font loading, and CLS
+- [x] Add `Cache-Control` headers (`max-age=604800, stale-while-revalidate=86400`) for `/projects/(.*)` in `vercel.json` and `frontend/vercel.json`
+- [x] Remove legacy `backend/src/main/resources/static` block from `frontend/scripts/prerender.mjs`
+- [x] Add explicit `width`/`height` attributes to hero portrait, About portrait, project card covers, and case study hero cover to reduce CLS
+- [x] Sync `mockWebsiteSettings` SEO metadata in `publicData.js` and record exact chunk & public asset sizes (flagging 3 placeholder `.jpg` mockups at ~410–446 KB each for WebP compression when replaced with real screenshots)
+- [!] **GATE:** Waiting for explicit user approval to begin Phase 12 (Accessibility & Security)
 
 ### Phase 12 — Accessibility & Security
 - [ ] Full keyboard navigation, focus-visible ring, ARIA labels, form error announcements, contrast check (light & dark)

@@ -25,20 +25,21 @@ const ChangePasswordPage = lazy(() => import("./pages/ChangePasswordPage.jsx"));
 const LoginPage = lazy(() => import("./pages/LoginPage.jsx"));
 const MediaPage = lazy(() => import("./pages/MediaPage.jsx"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage.jsx"));
-const HomePage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.HomePage })));
-const AboutPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.AboutPage })));
-const PublicServicesPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.ServicesPage })));
-const ServiceDetailPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.ServiceDetailPage })));
-const PublicPortfolioPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PortfolioPage })));
-const PortfolioDetailPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PortfolioDetailPage })));
-const PublicPricingPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PricingPublicPage })));
+const HomePage = lazy(() => import("./pages/public/HomePage.jsx"));
+const AboutPage = lazy(() => import("./pages/public/AboutPage.jsx"));
+const PublicServicesPage = lazy(() => import("./pages/public/ServicesPage.jsx"));
+const ServiceDetailPage = lazy(() => import("./pages/public/ServiceDetailPage.jsx"));
+const PublicPortfolioPage = lazy(() => import("./pages/public/PortfolioPage.jsx"));
+const PortfolioDetailPage = lazy(() => import("./pages/public/PortfolioDetailPage.jsx"));
+const PublicPricingPage = lazy(() => import("./pages/public/PricingPage.jsx"));
 const PublicBlogPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.BlogPublicPage })));
 const BlogCategoryPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.BlogCategoryPage })));
 const BlogDetailPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.BlogDetailPage })));
-const ContactPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.ContactPage })));
-const QuotePage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.QuotePage })));
+const ContactPage = lazy(() => import("./pages/public/ContactPage.jsx"));
+const QuotePage = lazy(() => import("./pages/public/QuotePage.jsx"));
 const ResumePage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.ResumePage })));
-const PrivacyPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PrivacyPage })));
+const PrivacyPage = lazy(() => import("./pages/public/PrivacyPage.jsx"));
+const TermsPage = lazy(() => import("./pages/public/TermsPage.jsx"));
 const PublicNotFoundPage = lazy(() => import("./pages/PublicPages.jsx").then((module) => ({ default: module.PublicNotFoundPage })));
 
 function RouteFallback() {
@@ -99,6 +100,7 @@ export default function AppRoutes() {
           <Route path="quote" element={<QuotePage />} />
           <Route path="resume" element={<ResumePage />} />
           <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="terms" element={<TermsPage />} />
           <Route path="*" element={<PublicNotFoundPage />} />
         </Route>
         <Route path="/admin/login" element={<LoginPage />} />

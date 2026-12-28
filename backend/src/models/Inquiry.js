@@ -30,6 +30,8 @@ const inquirySchema = new mongoose.Schema(
     requiredFeatures: { type: String, default: "" },
     budgetRange: { type: String, default: "" },
     budgetAmount: { type: Number, default: null },
+    expectedTimeline: { type: String, default: "" },
+    privacyConsent: { type: Boolean, default: false },
     currency: { type: String, enum: ["INR", "USD"], default: "INR" },
     expectedStartDate: { type: String, default: "" },
     expectedCompletionDate: { type: String, default: "" },

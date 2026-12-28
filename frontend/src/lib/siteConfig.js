@@ -1,9 +1,9 @@
 export const SITE_NAME = "Eknath Changade";
 export const SITE_TAGLINE = "Freelance Java & React Developer · Pune";
 export const SITE_DESCRIPTION =
-  "Freelance developer in Pune building business websites, admin panels, booking/order systems, and REST APIs with Java, Spring Boot, and React for small businesses and startups.";
+  "Freelance Java & React Developer in Pune offering website development services, admin panel development, booking systems, e-commerce, and Spring Boot REST APIs.";
 export const DEFAULT_SEO_TITLE =
-  "Eknath Changade — Freelance Java & React Developer | Websites, Admin Panels & APIs";
+  "Eknath Changade — Freelance Java & React Developer Pune | Websites & Web Apps";
 export const DEFAULT_SITE_URL = "https://freelanceing-website.vercel.app";
 
 export function resolveCanonicalSiteUrl(rawUrl) {

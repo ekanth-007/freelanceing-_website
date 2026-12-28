@@ -142,6 +142,12 @@ export default function PublicFooter({
             >
               Privacy policy
             </Link>
+            <Link
+              className="transition-colors hover:text-[var(--pub-primary)]"
+              to="/terms"
+            >
+              Terms &amp; conditions
+            </Link>
           </div>
         </div>
       </div>

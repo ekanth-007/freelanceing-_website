@@ -12,7 +12,6 @@ import {
 const frontendRoot = path.dirname(fileURLToPath(import.meta.url));
 const distRoot = path.resolve(frontendRoot, "../dist");
 const serverEntry = path.resolve(frontendRoot, "../.ssr/entry-server.js");
-const backendStaticRoot = path.resolve(frontendRoot, "../../backend/src/main/resources/static");
 for (const envPath of [path.resolve(frontendRoot, "../../.env"), path.resolve(frontendRoot, "../.env")]) {
   if (fs.existsSync(envPath)) process.loadEnvFile(envPath);
 }
@@ -119,7 +118,7 @@ const canonicalOrigin = resolveCanonicalSiteUrl(
 );
 globalThis.__PUBLIC_SITE_URL__ = canonicalOrigin;
 
-const routes = ["/", "/about", "/services", "/portfolio", "/pricing", "/resume", "/blog", "/contact", "/quote", "/privacy"];
+const routes = ["/", "/about", "/services", "/portfolio", "/pricing", "/resume", "/blog", "/contact", "/quote", "/privacy", "/terms"];
 
 // Prerender detail routes for services, portfolio, and blog posts
 for (const service of services || []) {
@@ -272,7 +271,17 @@ const profileDate = toDateStr(profile?.updatedAt);
 const homeDate = [latestPostDate, latestProjectDate, latestServiceDate, profileDate].filter(Boolean).sort().pop() || null;
 const siteUrl = canonicalOrigin.replace(/\/$/, "");
 
-const serviceEntries = services || [];
+const CANONICAL_SERVICE_SLUGS = new Set([
+  "business-website",
+  "admin-panel-and-management-system",
+  "booking-and-online-ordering",
+  "backend-api-and-existing-project-help",
+  "ecommerce-development",
+  "website-maintenance-and-optimization",
+]);
+const serviceEntries = (services || []).filter(
+  (s) => s?.slug && (s.featured || CANONICAL_SERVICE_SLUGS.has(s.slug)),
+);
 const portfolioEntries = portfolio || [];
 const postEntries = posts || [];
 
@@ -299,6 +308,7 @@ const sitemapEntries = [
   { loc: `${siteUrl}/contact`, lastmod: null },
   { loc: `${siteUrl}/quote`, lastmod: null },
   { loc: `${siteUrl}/privacy`, lastmod: null },
+  { loc: `${siteUrl}/terms`, lastmod: null },
 ];
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries
@@ -318,11 +328,4 @@ for (const shellRoute of clientShellRoutes) {
   fs.copyFileSync(appShellPath, path.resolve(targetDir, "index.html"));
 }
 
-if (fs.existsSync(backendStaticRoot)) {
-  fs.rmSync(backendStaticRoot, { recursive: true, force: true });
-  fs.mkdirSync(backendStaticRoot, { recursive: true });
-  fs.cpSync(distRoot, backendStaticRoot, { recursive: true, force: true });
-  console.log(`Prerendered ${completed} public routes (${apiBase ? "live/fallback" : "fallback"}) and copied into backend static resources.`);
-} else {
-  console.log(`Prerendered ${completed} public routes (${apiBase ? "live/fallback" : "fallback"}) into ${distRoot}.`);
-}
+console.log(`Prerendered ${completed} public routes (${apiBase ? "live/fallback" : "fallback"}) into ${distRoot}.`);

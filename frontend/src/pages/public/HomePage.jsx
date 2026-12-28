@@ -22,7 +22,9 @@ import { apiClient } from "../../lib/api.js";
 import { sanitizeHtml } from "../../lib/sanitizeHtml.js";
 import { trackConversionEvent } from "../../lib/trackEvent.js";
 import {
+  LAST_UPDATED_DATE,
   faqPageSchema,
+  howToProcessSchema,
   professionalServiceSchema,
   siteOrigin,
   socialSchema,
@@ -262,7 +264,8 @@ export default function HomePage() {
           socialSchema(profile, settings),
           websiteSchema(settings),
           professionalServiceSchema(settings, profile),
-          faqPageSchema(SERVICE_FAQS.slice(0, 4)),
+          howToProcessSchema(PROCESS_WITH_DESCRIPTIONS, settings),
+          faqPageSchema(SERVICE_FAQS),
           ...serviceSchema,
         ].filter(Boolean)}
       />
@@ -405,6 +408,10 @@ export default function HomePage() {
                 I&apos;m a freelance Java &amp; React developer based in Pune, Maharashtra. I help
                 small businesses and startups replace manual spreadsheets and outdated pages with
                 reliable, mobile-friendly software.
+              </p>
+              <p className="mt-2 text-xs text-[var(--pub-muted)]">
+                Direct freelance service · Pune, IST · Last updated{" "}
+                <time dateTime={LAST_UPDATED_DATE}>{LAST_UPDATED_DATE}</time>
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-4">
@@ -662,7 +669,7 @@ export default function HomePage() {
                 linkLabel="View starting prices"
               />
             </ScrollReveal>
-            <FaqAccordion items={SERVICE_FAQS.slice(0, 4)} />
+            <FaqAccordion items={SERVICE_FAQS} />
           </div>
         </section>
 

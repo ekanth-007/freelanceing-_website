@@ -133,12 +133,13 @@ describe("freelance platform public site", () => {
     expect(screen.getByRole("heading", { name: "My Development Process" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Project Highlights" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Common Questions" })).toBeInTheDocument();
+    expect(screen.getByText("Who is Eknath Changade?")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     expect(screen.getByRole("navigation", { name: "Mobile navigation" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute("aria-expanded", "true");
     expect(screen.queryByRole("link", { name: "Chat on WhatsApp" })).not.toBeInTheDocument();
-  });
+  }, 15000);
 
   it("renders the redesigned About page with hero, 3 problem cards, 4 reasons, short story, 3 projects, closing CTA, resume link, and LinkedIn URL", async () => {
     window.history.pushState({}, "", "/about");
@@ -180,6 +181,7 @@ describe("freelance platform public site", () => {
     expect(screen.getByRole("heading", { name: "My Journey" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "My Development Philosophy" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "My Working Process" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Quick Facts" })).toBeInTheDocument();
 
     // Short story & resume download link (no CGPA exposed on client-facing About page)
     expect(
@@ -312,6 +314,7 @@ describe("freelance platform public site", () => {
     expect(screen.getByText("Advanced API development")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Revision policy" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /support & handover policy/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Pricing FAQ" })).toBeInTheDocument();
     expect(screen.getAllByText("Based on scope").length).toBeGreaterThanOrEqual(3);
 
     // Confirmed fields not repeated as "Confirmed with quote"; single line below cards

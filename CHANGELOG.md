@@ -1,5 +1,40 @@
 # CHANGELOG.md — Freelancer Website 2.0
 
+## [AEO & GEO] — 2026-12-29 — Answer Engine & Generative Engine Optimization
+### Added
+- `frontend/public/llms-full.txt` — Full machine-readable reference with verified entity facts, 6 services, INR packages & policies, 4-step process, 5 projects with honest statuses, and direct FAQ Q&As.
+- `howToProcessSchema()` (`HowTo`), `LAST_UPDATED_DATE`, and `hasOfferCatalog` in `frontend/src/lib/schemaBuilders.js`.
+- Structured **Quick Facts** (`<dl>`) entity card on `frontend/src/pages/public/AboutPage.jsx`.
+- `PRICING_FAQS` (4 Q&As), `FAQPage` JSON-LD, visible `Pricing FAQ` accordion, and freshness timestamp on `frontend/src/pages/public/PricingPage.jsx`.
+
+### Changed
+- `frontend/public/robots.txt` — Explicitly allows `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-Web`, `PerplexityBot`, `Google-Extended`, `Applebot-Extended`; disallows `CCBot`; references `llms.txt` and `llms-full.txt`.
+- `frontend/public/llms.txt` & `frontend/index.html` — Cross-linked `llms-full.txt` and added `<link rel="alternate" type="text/plain">` discovery links.
+- `frontend/src/lib/schemaBuilders.js` — Consolidated JSON-LD entity graph via `@id` URIs (`/#person`, `/#service`, `/#website`) with `alumniOf`, `homeLocation`, and `priceRange`.
+- `frontend/src/lib/siteConfig.js`, `HomePage.jsx`, `ServicesPage.jsx` — Expanded `SERVICE_FAQS` (`"Who is Eknath Changade?"`, `"How do I start a project?"`, pricing details), wired `HowTo` + `FAQPage`, and added `<time dateTime="2026-12-29">` freshness labels.
+- `frontend/src/App.test.jsx` — Added assertions for AEO & GEO content blocks; raised Home lazy-import test timeout to `15000ms` to avoid cold-start flake.
+
+### Verification
+- `eslint .`: Pass (0 errors, 0 warnings)
+- `vitest --run`: 7/7 test files, 51/51 tests passed
+- `vite build` + SSR build + `prerender.mjs`: Pass (27 public routes prerendered)
+- Inspected `frontend/dist/`: confirmed `llms-full.txt`, `llms.txt`, `robots.txt`, and prerendered tags (`@id`, `OfferCatalog`, `HowTo`, `FAQPage`, `Who is Eknath`, `Quick Facts`, `Pricing FAQ`).
+- Note: No search rankings or AI citation rates are guaranteed.
+
+## [Phase 13] — 2026-12-29 — Testing & Deployment Prep
+### Added
+- `TEST_REPORT.md` — Complete automated & manual verification matrix across all phases.
+- `DEPLOYMENT.md` — Vercel multi-service checklist, env var checklist, preview smoke-test steps, and rollback instructions (baseline `5441363`).
+
+### Changed
+- `README.md` — Documented Freelancer Website 2.0 modules, `/terms`, design system, and management docs.
+- `KNOWN_ISSUES.md` — Updated resolved items (KI-04 through KI-08, KI-13 through KI-15) while keeping real open owner blockers transparent.
+- `TASKS.md` — Marked pre-deployment verification complete; gated on explicit owner production deployment approval.
+
+### Verification
+- Verified all 31 `index.html` outputs (27 public prerendered routes + 4 admin client shells), `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, and all 5 `/projects/*` assets inside `frontend/dist/`.
+- Note: Live production deployment NOT yet executed (awaiting explicit owner approval per Master Prompt Phase 13 rule 5).
+
 ## [Phase 12] — 2026-12-29 — Accessibility & Security
 ### Fixed
 - `frontend/src/components/public/InquiryForm.jsx` — Added `id="privacyConsent"`, `htmlFor`, `aria-describedby="privacyConsent-error"`, and visible keyboard focus outline on the required Privacy Consent checkbox.

@@ -2,8 +2,10 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, useOutletContext } from "react-router-dom";
 import { trackConversionEvent } from "../../lib/trackEvent.js";
 import {
+  LAST_UPDATED_DATE,
   breadcrumbSchema,
   faqPageSchema,
+  howToProcessSchema,
   professionalServiceSchema,
   siteOrigin,
 } from "../../lib/schemaBuilders.js";
@@ -120,6 +122,7 @@ export default function ServicesPage() {
         jsonLd={[
           breadcrumbSchema(crumbs, settings),
           professionalServiceSchema(settings, profile),
+          howToProcessSchema(PROCESS_ITEMS, settings),
           faqPageSchema(SERVICE_FAQS),
           ...serviceListSchema,
         ].filter(Boolean)}
@@ -133,6 +136,14 @@ export default function ServicesPage() {
             title="What can I build for your business?"
             description="Websites and software that save you time and help customers reach you."
           />
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-[var(--pub-muted)]">
+            Direct answer: I offer six core freelance development services from Pune—business
+            websites, admin panels, booking/ordering systems, Spring Boot REST APIs, e-commerce
+            storefronts, and website maintenance.{" "}
+            <span className="text-xs">
+              Updated <time dateTime={LAST_UPDATED_DATE}>{LAST_UPDATED_DATE}</time>.
+            </span>
+          </p>
           <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {primaryServices.map((service, index) =>
               renderCard(service, index, "Discuss your project"),

@@ -1,0 +1,75 @@
+# Eknath Changade — Full Reference (llms-full.txt)
+
+> Last updated: 2026-12-29
+> Canonical URL: https://freelanceing-website.vercel.app/
+> Summary: Eknath Changade is a Freelance Java & React Developer based in Pune, Maharashtra, India, offering business website development, admin panels, booking/ordering systems, e-commerce storefronts, Spring Boot REST APIs, and maintenance for small businesses and startups.
+
+## Entity Facts (Verified)
+- **Full Name:** Eknath Changade
+- **Role:** Freelance Java & React Developer
+- **Location:** Pune, Maharashtra, India (Timezone: IST / Asia/Kolkata; works remotely with clients in India and worldwide)
+- **Education:** B.E. in Information Technology, Anuradha Engineering College, Chikhli (Graduated May 2023)
+- **Professional Training:** Full Stack Java Developer Program, SEED Infotech, Pune
+- **Core Stack:** Java, Spring Boot, Spring Security (JWT), Spring Data JPA, Hibernate, REST APIs, React.js, JavaScript (ES6+), Redux, HTML5, CSS3, MySQL, MongoDB, Git, Maven, Postman
+- **Contact Email:** freelacingeknath2000@gmail.com
+- **WhatsApp:** https://wa.me/918329274587
+- **LinkedIn:** https://linkedin.com/in/eknath-changade-full-stack-java-developer
+
+## Services Offered
+1. **Business Website** (`/services/business-website`)
+   - For shops, clinics, and service providers who need a clear online presence.
+   - Includes mobile-friendly pages, validated contact form, WhatsApp click-to-chat button, and basic SEO setup.
+2. **Admin Panel & Management System** (`/services/admin-panel-and-management-system`)
+   - For teams moving off Excel spreadsheets or notebooks.
+   - Includes secure login, role-based access, dashboard, organized records, search/filters, and summary views.
+3. **Booking & Online Ordering** (`/services/booking-and-online-ordering`)
+   - For businesses taking appointments or orders.
+   - Includes mobile-friendly booking/order form, status tracking, and an admin management view.
+4. **Backend API & Existing Project Help** (`/services/backend-api-and-existing-project-help`)
+   - For startups and teams with an existing Java, Spring Boot, MySQL, or React application.
+   - Includes REST API development, database work, root-cause bug fixes, and new features after code review.
+5. **E-commerce Development** (`/services/ecommerce-development`)
+   - Product catalogs, search/filters, shopping carts, order workflows, and admin order management panels.
+6. **Website Maintenance & Optimization** (`/services/website-maintenance-and-optimization`)
+   - Bug fixes, dependency and security updates, performance checks, and ongoing technical support.
+
+## Starting Pricing Packages (INR)
+Final pricing, payment milestones, and estimated timelines depend on agreed project scope and are confirmed in a written quote before work begins.
+- **Business Website:** Starting at ₹8,000 (one-time per project) — up to 5 pages, responsive design, contact form & WhatsApp button, basic SEO, social links, 1 revision round, deployment support.
+- **Web Application:** Starting at ₹25,000 (one-time per project, recommended) — custom React.js frontend, Java Spring Boot backend, REST API integration, MySQL database, admin dashboard, authentication, third-party integrations, testing & bug fixing, 2 revision rounds, responsive design, basic SEO, deployment support.
+- **Custom Development:** Starting at ₹50,000 (one-time per project) — custom full-stack architecture, React.js frontend, Java & Spring Boot backend, database design, advanced API development, admin dashboard, role-based access control, third-party integrations, testing & bug fixing, 3 revision rounds, deployment support.
+- **Maintenance & Technical Support:** Quotation-based (scoped per task or ongoing agreement).
+- **USD Pricing:** Available on request via `/quote`.
+
+## Development Process
+1. **Talk:** Share how your business works and what you want to build or improve.
+2. **Scope & price:** Receive a clear written quote, deliverables list, and milestone plan.
+3. **Build in milestones:** Review working demos step by step with direct feedback.
+4. **Launch & handover:** Testing, live deployment help, and clear handover walkthrough.
+
+## Portfolio Projects (Honest Statuses)
+- **Career Connect Portal** (`/portfolio/career-connect-portal`) — Status: Demo Project. Full-stack recruitment platform with JWT authentication, job listings, application tracking, and role-based dashboards (Java, Spring Boot, React.js, MySQL, JWT). Live demo: https://mini-project-green-seven.vercel.app/
+- **Hospital Management System** (`/portfolio/hospital-management-system`) — Status: Personal Project. Healthcare administration app for patient records, appointments, and workflows (Java, Spring Boot, MySQL, REST APIs).
+- **PDF-to-Word Converter** (`/portfolio/pdf-to-word-converter`) — Status: Personal Project. Document conversion web utility.
+- **Physiotherapy Website & Application** (`/portfolio/physiotherapy-website-application`) — Status: Concept Project. Website and appointment workflow concept for physiotherapy services.
+- **Sacred & Spiritual E-commerce Platform** (`/portfolio/sacred-spiritual-ecommerce-platform`) — Status: Demo Project. Product browsing and online ordering storefront. Live demo: https://sacred-spiritual-e-commerce-platfor.vercel.app/
+
+## Direct Answers (FAQ)
+- **Who is Eknath Changade?** Eknath Changade is a freelance Java and React developer based in Pune, Maharashtra, India, who builds business websites, admin panels, booking/ordering systems, and REST APIs.
+- **How much does a website or web app cost?** Starting packages are ₹8,000 for a Business Website, ₹25,000 for a Web Application, and ₹50,000 for Custom Development. Final pricing depends on project scope and is confirmed in a written quote.
+- **How long does a project take?** Timelines depend on features and content readiness and are provided alongside your written quote before work begins.
+- **Do you work with existing projects?** Yes. Existing Java, Spring Boot, MySQL, MongoDB, or React projects can be updated or debugged after an initial code review.
+- **Do I need technical knowledge to start?** No. You can explain how your business works in plain language via WhatsApp, email, or the quote form.
+- **Are revisions included?** Yes. Each package lists defined revision rounds (1, 2, or 3) within the agreed scope; extra changes are quoted transparently beforehand.
+
+## Important Pages
+- Home: https://freelanceing-website.vercel.app/
+- About: https://freelanceing-website.vercel.app/about
+- Services: https://freelanceing-website.vercel.app/services
+- Work / Portfolio: https://freelanceing-website.vercel.app/portfolio
+- Pricing: https://freelanceing-website.vercel.app/pricing
+- Contact: https://freelanceing-website.vercel.app/contact
+- Get a Free Quote: https://freelanceing-website.vercel.app/quote
+- Resume: https://freelanceing-website.vercel.app/resume
+- Privacy Policy: https://freelanceing-website.vercel.app/privacy
+- Terms & Conditions: https://freelanceing-website.vercel.app/terms

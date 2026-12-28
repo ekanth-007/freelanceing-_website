@@ -643,11 +643,11 @@ export const SERVICE_FAQS = [
   {
     question: "How much will it cost?",
     answer:
-      "It depends on the features. You get a written quote before work starts.",
+      "It depends on the features. Starting packages are ₹8,000 for a Business Website, ₹25,000 for a Web Application, and ₹50,000 for Custom Development. You get a written quote before work starts.",
   },
   {
     question: "How long will it take?",
-    answer: "I give a timeline with the quote.",
+    answer: "I give a timeline with the quote based on your agreed scope and content readiness.",
   },
   {
     question: "Do I need to know anything technical?",
@@ -656,6 +656,16 @@ export const SERVICE_FAQS = [
   {
     question: "Do you work with existing projects?",
     answer: "Yes, after I review the code.",
+  },
+  {
+    question: "Who is Eknath Changade?",
+    answer:
+      "Eknath Changade is a Freelance Java & React Developer based in Pune, Maharashtra, India, who builds business websites, admin panels, booking/ordering systems, e-commerce stores, and Spring Boot REST APIs.",
+  },
+  {
+    question: "How do I start a project?",
+    answer:
+      "Share your requirements through the Quote form, Contact page, email, or WhatsApp. You receive a clear scope, deliverables list, and written quote before coding starts.",
   },
 ];
 

@@ -105,10 +105,21 @@ Status legend: `[ ]` Pending · `[~]` In Progress · `[x]` Completed · `[!]` Bl
 - [x] Verify all 5 `dangerouslySetInnerHTML` sinks use `sanitizeHtml()`, zero secrets in source, and zero tracked `.env`/`.pem`/`.key`/`uploads/*` files
 - [x] Verify CSP headers in `vercel.json` + backend smoke security tests (8/8 pass: 401 admin guard, 403 CORS guard, Mongo operator stripping, magic-byte file verification)
 - [!] `npm audit --omit=dev` could not reach `registry.npmjs.org` in offline sandbox — run locally/in CI before production deploy
-- [!] **GATE:** Waiting for explicit user approval to begin Phase 13 (Testing & Deployment)
+- [x] **GATE:** User approved Phase 13 preparation (2026-12-29)
 
 ### Phase 13 — Testing & Deployment
-- [ ] Expand Vitest & backend test coverage for new routes/fields
-- [ ] Full responsive QA (`360px`, `768px`, `1024px`, `1280px`, `1440px`)
-- [ ] Verify Vercel preview deployment (all routes, `/api/v1/health`, inquiry submission, headers, sitemap)
-- [ ] Obtain owner production deployment approval → deploy → verify live → update `TEST_REPORT.md`, `CHANGELOG.md`, `DEPLOYMENT.md`, `README.md`
+- [x] Verify all 27 prerendered public HTML routes, 4 admin shells, `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, and `/projects/*` assets in `frontend/dist/`
+- [x] Update `README.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, and `TESTING_REPORT.md`
+- [!] Run `npm audit --omit=dev` with internet access + live Vercel preview QA (`360px–1440px`, Lighthouse, live inquiry POST)
+- [!] **GATE:** Waiting for explicit owner approval before running production deployment to Vercel (`vercel --prod` / Git deploy)
+
+---
+
+### Post-Phase Enhancement — AEO & GEO (Answer Engine & Generative Engine Optimization)
+- [x] Create `frontend/public/llms-full.txt` with verified entity facts, 6 services, INR packages/policies, 4-step process, 5 projects with honest statuses, and direct FAQ Q&As
+- [x] Update `frontend/public/robots.txt` to explicitly allow AI search/answer crawlers (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-Web`, `PerplexityBot`, `Google-Extended`, `Applebot-Extended`), disallow `CCBot`, and reference `llms.txt` / `llms-full.txt`
+- [x] Update `frontend/public/llms.txt` and `frontend/index.html` (`<link rel="alternate" type="text/plain">` for `/llms.txt` and `/llms-full.txt`)
+- [x] Upgrade `frontend/src/lib/schemaBuilders.js` with unified `@id` entity graph (`/#person`, `/#service`, `/#website`), `alumniOf`, `homeLocation`, `priceRange`, `hasOfferCatalog` (3 INR packages), `howToProcessSchema()` (`HowTo`), and `LAST_UPDATED_DATE = "2026-12-29"`
+- [x] Expand `SERVICE_FAQS` in `siteConfig.js` and wire `HowTo` + `FAQPage` + visible freshness timestamps on `HomePage.jsx` and `ServicesPage.jsx`
+- [x] Add structured **Quick Facts** (`<dl>`) entity summary on `AboutPage.jsx` and `PRICING_FAQS` (`FAQPage` JSON-LD + visible accordion + `Last updated`) on `PricingPage.jsx`
+- [x] Update `App.test.jsx` with assertions for `"Who is Eknath Changade?"`, `"Quick Facts"`, and `"Pricing FAQ"` (51/51 tests pass, lint 0 warnings, 27 prerendered public routes verified in `dist/`)

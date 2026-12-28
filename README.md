@@ -40,9 +40,13 @@ Full-stack personal freelance platform for **Eknath Changade** — combining a p
 ## Features
 
 ### Public Website
-- Home, About, Services (with detail pages and legacy slug redirects), Portfolio (with case-study detail pages), Pricing, Blog (with category and post views), Contact, Quote request (with optional file attachments), and Privacy pages.
-- SSR prerendering via `vite build --ssr` and `frontend/scripts/prerender.mjs`, plus `sitemap.xml`, `robots.txt`, and `llms.txt`.
+- Home (12 client-first sections), About (Journey, Philosophy, Business Client & Client Project benefits), Services (6 canonical categories with Business Problem / Proposed Solution / related projects + legacy slug redirects), Portfolio (accurate statuses, category/status filters, search), Case Studies (15 structured sections), Pricing (`INR`/`USD` toggle, scope-dependent timelines, Revision & Support policies), Blog, Contact (with optional project fields & required Privacy Consent), 5-step Quote wizard, Resume, Privacy Policy, Terms & Conditions (`/terms`), and 404 page.
+- Unified **Deep Navy / Professional Blue / White / Light Gray / Subtle Cyan** design system with light/dark theme toggle (`--pub-*` tokens).
+- SSR prerendering via `vite build --ssr` and `frontend/scripts/prerender.mjs` (27 public routes), plus `sitemap.xml`, `robots.txt`, and `llms.txt`.
 - Optional Cloudflare Turnstile spam protection and GTM/analytics page tracking.
+
+### Project Management & Audit Docs
+- [`PROJECT_AUDIT.md`](PROJECT_AUDIT.md) · [`UPGRADE_PLAN.md`](UPGRADE_PLAN.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · [`TASKS.md`](TASKS.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) · [`TEST_REPORT.md`](TEST_REPORT.md) · [`DEPLOYMENT.md`](DEPLOYMENT.md)
 
 ### Admin Portal (`/admin`)
 - Protected authentication with short-lived JWT access tokens, rotating HttpOnly refresh cookies, password change, and password reset routes.

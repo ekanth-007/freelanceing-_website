@@ -21,3 +21,4 @@
 - WhatsApp: https://wa.me/918329274587
 - LinkedIn: https://linkedin.com/in/eknath-changade-full-stack-java-developer
 - Contact email: freelacingeknath2000@gmail.com
+- Full AI Reference: https://freelanceing-website.vercel.app/llms-full.txt

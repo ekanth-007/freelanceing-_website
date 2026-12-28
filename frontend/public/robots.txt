@@ -16,10 +16,23 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-Web
+Allow: /
+
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /
 
 User-agent: CCBot
 Disallow: /
+
+# Machine-readable summaries for AI answer engines (AEO/GEO)
+# https://freelanceing-website.vercel.app/llms.txt
+# https://freelanceing-website.vercel.app/llms-full.txt
 
 Sitemap: https://freelanceing-website.vercel.app/sitemap.xml

@@ -272,7 +272,45 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* 2. Sound familiar? */}
+        {/* 2. Quick Facts (structured entity summary for visitors & AI answer engines) */}
+        <section aria-labelledby="quick-facts-heading">
+          <PublicCard className="p-6 sm:p-7">
+            <h2
+              id="quick-facts-heading"
+              className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pub-accent-cyan)]"
+            >
+              Quick Facts
+            </h2>
+            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <dt className="text-xs text-[var(--pub-muted)]">Role</dt>
+                <dd className="mt-0.5 font-semibold text-[var(--pub-ink)]">
+                  Freelance Java &amp; React Developer
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--pub-muted)]">Location</dt>
+                <dd className="mt-0.5 font-semibold text-[var(--pub-ink)]">
+                  Pune, Maharashtra, India (IST)
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--pub-muted)]">Core Stack</dt>
+                <dd className="mt-0.5 font-semibold text-[var(--pub-ink)]">
+                  Java, Spring Boot, React.js, MySQL
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[var(--pub-muted)]">Availability</dt>
+                <dd className="mt-0.5 font-semibold text-[var(--pub-ink)]">
+                  Remote &amp; Pune · Project-based
+                </dd>
+              </div>
+            </dl>
+          </PublicCard>
+        </section>
+
+        {/* 3. Sound familiar? */}
         <section>
           <ScrollReveal>
             <PublicSectionHeading

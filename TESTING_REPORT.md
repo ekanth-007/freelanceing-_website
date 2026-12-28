@@ -1,7 +1,7 @@
 # TESTING_REPORT.md
 
-**Date:** 2026-12-28  
-**Strategy:** P0 (Portfolio & Pricing) → P1 (Contact, About, Services, Client Trust, CRM Export) → P2 (Dark Mode Polish, SEO, Accessibility, Automated Testing, Build Verification).
+**Date:** 2026-12-29  
+**Scope:** Freelancer Website 2.0 (Phases 01–13) + AEO & GEO optimization.
 
 ---
 
@@ -19,26 +19,29 @@
   - `pickAllowedFields()` strips protected fields & Mongo operators.
   - Magic-byte file signature validation rejects spoofed uploads.
 
-### Frontend (`cd frontend && npx vitest run`)
-- **Result:** **7/7 test files, 49/49 tests passed** (`App.test.jsx`: 12/12, `AnalyticsDashboardPage`: 9, `AdminLayout`: 5, `LoginPage`: 3, `AdminHomePage`: 3, `ui`: 16, `sanitizeHtml`: 1).
+### Frontend (`cd frontend && npm test -- --run`)
+- **Result:** **7/7 test files, 51/51 tests passed.**
 - Key verified flows:
-  - Home hero, CTAs, `"View All Skills"` expansion (`Spring Security`, `Redux`), single `MySQL` label in `My Skills`, no duplicate mobile tech strip.
-  - About page verified Experience, Education, Training, Technical Skills, Engineering Principles, resume download, LinkedIn & WhatsApp URLs.
-  - Services page (4 primary + 7 specialized covering all 9+ requested capabilities), structured detail sections, legacy redirects, unknown slug 404.
-  - Portfolio search, category filter pills, `Demo / Concept` badges, accurate meta description.
-  - Pricing packages, comparison table, INR/USD toggle, `"Request USD quote"` link, `Maintenance & Technical Support` quotation-based band.
-  - Dedicated `/resume` page (`B.E. Information Technology`, `SEED Infotech, Pune`, `/resume.pdf`).
-  - 5-step Quote wizard (`Client Details` → `Project Details` → `Budget & Timeline` → `Attachments` → `Review & Submit`) with per-step validation and accessible progress bar.
-  - Contact form submission, disposable email blocking, LinkedIn/WhatsApp/Email cards.
+  - Home hero, CTAs, `Who is Eknath Changade?` FAQ, `"View All Skills"` expansion, single `MySQL` label in `My Skills`.
+  - About page verified Experience, Education, Training, Technical Skills, Engineering Principles, **Quick Facts** (`<dl>`), resume download, LinkedIn & WhatsApp URLs.
+  - Services page (4 primary + 2 specialized canonical services), structured detail sections, legacy redirects, unknown slug 404.
+  - Portfolio search, category & status filter pills, honest status badges (`Demo Project`, `Personal Project`, `Concept Project`), accurate meta description.
+  - Pricing packages, comparison table, INR/USD toggle, **Pricing FAQ**, `"Request USD quote"` link, `Maintenance & Technical Support` quotation-based band.
+  - Dedicated `/resume` page and `/terms` legal page.
+  - 5-step Quote wizard and Contact form with validation, disposable email blocking, privacy consent checkbox, LinkedIn/WhatsApp/Email cards.
   - Privacy page accurate disclosures without duplication.
 
 ### Lint (`cd frontend && npm run lint`)
 - **Result:** **0 errors, 0 warnings.**
 
-### Production Build & SSR Prerender (`cd frontend && npm run build`)
-- **Client build:** succeeded (`3149 modules`, `4.89s`).
-- **SSR build:** succeeded (`55 modules`, `172ms`).
-- **Prerender:** **26 public routes** prerendered into `frontend/dist/` with `dataUpdatedAt: 0` stale-while-revalidate query cache and `sitemap.xml` (**25 URLs**).
+### Production Build, SSR Prerender & AEO/GEO Output (`cd frontend && npm run build`)
+- **Result:** Succeeded (27 public routes prerendered into `frontend/dist/`).
+- **Verified AEO/GEO artifacts in `frontend/dist/`:**
+  - `llms.txt`, `llms-full.txt`, and `robots.txt` present (AI search/answer bots explicitly allowed, `CCBot` disallowed, `llms*.txt` referenced).
+  - `dist/index.html` contains `llms.txt`, `llms-full`, `@id`, `OfferCatalog`, `HowTo`, `FAQPage`, and `Who is Eknath`.
+  - `dist/about/index.html` contains `Quick Facts`.
+  - `dist/services/index.html` contains `HowTo`.
+  - `dist/pricing/index.html` contains `Pricing FAQ` and `FAQPage`.
 
 ---
 

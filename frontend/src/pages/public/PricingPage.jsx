@@ -3,13 +3,18 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, RefreshCw, ShieldCheck, Wrench } from "lucide-react";
 import { Link, Navigate, useOutletContext } from "react-router-dom";
 import { apiClient } from "../../lib/api.js";
-import { breadcrumbSchema } from "../../lib/schemaBuilders.js";
+import {
+  LAST_UPDATED_DATE,
+  breadcrumbSchema,
+  faqPageSchema,
+} from "../../lib/schemaBuilders.js";
 import {
   SITE_NAME,
   extractPackageMeta,
   formatPackageTitle,
 } from "../../lib/siteConfig.js";
 import {
+  FaqAccordion,
   PricingCard,
   PublicBadge,
   PublicBreadcrumbs,
@@ -36,6 +41,29 @@ function formatAmount(amount, code) {
     maximumFractionDigits: hasDecimals ? 2 : 0,
   }).format(num);
 }
+
+const PRICING_FAQS = [
+  {
+    question: "How much does a freelance business website cost in Pune?",
+    answer:
+      "The Business Website starting package is ₹8,000 for up to 5 responsive pages, a contact form, WhatsApp button, basic SEO, and 1 revision round. Final pricing depends on agreed scope.",
+  },
+  {
+    question: "What is included in the ₹25,000 Web Application package?",
+    answer:
+      "It starts with a custom React.js frontend, Java Spring Boot backend, REST API integration, MySQL database, admin dashboard, authentication, deployment support, and 2 revision rounds.",
+  },
+  {
+    question: "Are delivery timelines and payment terms fixed?",
+    answer:
+      "No. Final pricing, payment milestones, and estimated timelines depend on project scope and content readiness, and are confirmed in your written quote before work begins.",
+  },
+  {
+    question: "Do you offer USD pricing for international clients?",
+    answer:
+      "Yes. Custom USD quotes are prepared upon request via the Quote form based on your project requirements.",
+  },
+];
 
 export default function PricingPage() {
   const { settings } = useOutletContext() || {};
@@ -76,7 +104,7 @@ export default function PricingPage() {
       <SeoHead
         title={`Pricing & Packages | ${SITE_NAME}`}
         description="Simple starting prices for business websites, admin panels, and custom web applications by Eknath Changade. Final pricing and timelines depend on project scope."
-        jsonLd={[breadcrumbSchema(crumbs, settings)].filter(Boolean)}
+        jsonLd={[breadcrumbSchema(crumbs, settings), faqPageSchema(PRICING_FAQS)].filter(Boolean)}
       />
 
       <main className="mx-auto w-full max-w-7xl space-y-14 px-5 pb-20 pt-10 sm:px-8 sm:pt-14 lg:pb-24">
@@ -127,7 +155,10 @@ export default function PricingPage() {
                     ))}
                   </div>
                   <p className="mt-6 text-center text-sm text-[var(--pub-muted)]">
-                    Timeline and payment terms are confirmed in your quote.
+                    Timeline and payment terms are confirmed in your quote.{" "}
+                    <span className="text-xs">
+                      Last updated <time dateTime={LAST_UPDATED_DATE}>{LAST_UPDATED_DATE}</time>.
+                    </span>
                   </p>
                 </>
               ) : (
@@ -251,6 +282,12 @@ export default function PricingPage() {
                 </PublicButton>
               </div>
             </PublicCard>
+
+            {/* Pricing FAQ (AEO/GEO direct answers) */}
+            <section className="max-w-4xl">
+              <PublicSectionHeading eyebrow="Answers" title="Pricing FAQ" />
+              <FaqAccordion items={PRICING_FAQS} />
+            </section>
 
             {/* Custom Quote CTA */}
             <ScrollReveal>

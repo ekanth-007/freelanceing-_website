@@ -48,6 +48,6 @@ Several real defects and gaps were verified against both source code and the liv
 - **Email update:** Canonical email standardized to `freelacingeknath2000@gmail.com` (`ekanathchangade@gmail.com` removed from code/config/llms.txt). Still update MongoDB Atlas `Profile.email` and replace `frontend/public/resume.pdf`.
 - **USD Pricing:** Only INR prices exist (`₹8,000`, `₹25,000`, `₹50,000`). USD amounts require owner input.
 - **Client testimonials:** None exist in DB (`[]`). Testimonials section stays hidden until real verified testimonials are provided.
-- **Live DB update:** MongoDB Atlas MCP access is disabled for the organization. Profile experience (`Accure Softech Pvt Ltd`, Oct 2025 – Present), training (`SEED Infotech, Pune`), skills (`Spring Security`, `Redux`, `Maven`, `Postman`), and `WebsiteSettings.siteUrl` (`https://freelanceing-website.vercel.app`) are updated in frontend fallback/seed code and should also be synced in Admin CMS or by running an idempotent update script against Atlas.
+- **Live DB update:** Update `Profile.email` (`freelacingeknath2000@gmail.com`), `Profile.skills` (`Spring Security`, `Redux`, `Maven`, `Postman`), and `Sacred & Spiritual E-commerce Platform` `projectUrl` in MongoDB Atlas (`WebsiteSettings.siteUrl` already updated).
 - **Outbound email alerts (SMTP / Resend):** Not configured; requires provider choice and secret env vars set in Vercel.
-- **Updated `resume.pdf`:** Owner should replace `frontend/public/resume.pdf` with a current PDF matching the verified experience (`Accure Softech Pvt Ltd`) and canonical URL/email.
+- **Updated `resume.pdf`:** Owner should replace `frontend/public/resume.pdf` with a current PDF matching the canonical URL and email.

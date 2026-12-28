@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Briefcase,
   CalendarCheck,
   Check,
   CheckCircle2,
@@ -76,7 +75,6 @@ import {
   SITE_NAME,
   SITE_TAGLINE,
   VERIFIED_EDUCATION,
-  VERIFIED_EXPERIENCE,
   VERIFIED_SKILL_GROUPS,
   VERIFIED_TRAINING,
   cleanSocialUrl,
@@ -1277,50 +1275,11 @@ export function HomePage() {
           </section>
         )}
 
-        {/* Professional Experience & Process (Verified) */}
+        {/* Workflow & FAQs */}
         <section className="border-b border-[var(--color-rule)] bg-white">
           <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
             <ScrollReveal>
-              <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-                <div>
-                  <PublicSectionHeading
-                    eyebrow="Career"
-                    title="Professional experience"
-                    description="Verified full-time engineering role and structured Full Stack Java training."
-                    linkTo="/resume"
-                    linkLabel="View full resume"
-                  />
-                  <div className="space-y-4">
-                    {VERIFIED_EXPERIENCE.map((exp) => (
-                      <article
-                        key={exp.id}
-                        className="rounded-2xl border border-black/12 bg-[#f6f6f6] p-6"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#000000_0%,#333333_100%)] text-white">
-                              <Briefcase size={18} aria-hidden="true" />
-                            </span>
-                            <div>
-                              <h3 className="text-base font-semibold text-black">
-                                {exp.roleTitle}
-                              </h3>
-                              <p className="text-sm font-medium text-[#404040]">
-                                {exp.company}
-                              </p>
-                            </div>
-                          </div>
-                          <span className="rounded-full border border-black/15 bg-white px-3 py-0.5 text-xs font-medium text-[#404040]">
-                            {exp.period}
-                          </span>
-                        </div>
-                        <p className="mt-3 text-sm leading-6 text-[#525252]">
-                          {exp.description}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
-                </div>
+              <div className="grid gap-10 lg:grid-cols-2">
                 <div>
                   <PublicSectionHeading
                     eyebrow="Workflow"
@@ -1340,8 +1299,17 @@ export function HomePage() {
                       </li>
                     ))}
                   </ol>
-                  <div className="mt-5 grid gap-2.5">
-                    {SERVICE_FAQS.slice(0, 2).map((faq) => (
+                </div>
+                <div>
+                  <PublicSectionHeading
+                    eyebrow="FAQ"
+                    title="Common questions"
+                    description="Quick answers before we start a conversation."
+                    linkTo="/services"
+                    linkLabel="Explore services"
+                  />
+                  <div className="grid gap-2.5">
+                    {SERVICE_FAQS.slice(0, 3).map((faq) => (
                       <details
                         key={faq.question}
                         className="group rounded-xl border border-black/12 bg-white px-4 py-3"
@@ -1746,24 +1714,8 @@ export function AboutPage() {
           </section>
         )}
 
-        {/* Verified Experience, Education, Training & Skills */}
-        <section className="grid gap-6 lg:grid-cols-3">
-          <ScrollReveal className="h-full">
-            <div className="h-full rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)]">
-              <div className="flex items-center gap-2.5">
-                <Briefcase size={18} className="text-black" aria-hidden="true" />
-                <h2 className="text-lg font-semibold text-black">Experience</h2>
-              </div>
-              {VERIFIED_EXPERIENCE.map((exp) => (
-                <div key={exp.id} className="mt-4 space-y-1">
-                  <p className="text-base font-semibold text-black">{exp.roleTitle}</p>
-                  <p className="text-sm font-medium text-[#404040]">{exp.company}</p>
-                  <p className="text-xs text-[#525252]">{exp.period}</p>
-                  <p className="pt-1 text-sm leading-6 text-[#525252]">{exp.description}</p>
-                </div>
-              ))}
-            </div>
-          </ScrollReveal>
+        {/* Education, Training & Skills */}
+        <section className="grid gap-6 lg:grid-cols-2">
           <ScrollReveal delayMs={60} className="h-full">
             <div className="h-full rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)]">
               <div className="flex items-center gap-2.5">
@@ -4484,7 +4436,7 @@ export function ResumePage() {
     <>
       <Seo
         title={`Resume — ${SITE_NAME} | Full Stack Java Developer`}
-        description="Verified resume, experience at Accure Softech Pvt Ltd, education, SEED Infotech training, technical skills, and projects of Eknath Changade."
+        description="Resume, education, SEED Infotech training, technical skills, and projects of Eknath Changade."
         jsonLd={[socialSchema(profile, settings), breadcrumbs].filter(Boolean)}
       />
       <PageShell className="space-y-10">
@@ -4507,7 +4459,7 @@ export function ResumePage() {
         <section className="rounded-2xl border border-black/12 bg-white p-6 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.12)] sm:p-8">
           <h2 className="text-xl font-semibold text-black">Professional summary</h2>
           <p className="mt-3 max-w-3xl text-base leading-7 text-[#404040]">
-            Full Stack Java Developer based in Pune, Maharashtra, India, currently working as Software Engineer – Full Stack Java &amp; DevOps at Accure Softech Pvt Ltd. Focused on building scalable, secure, and maintainable web applications using Java, Spring Boot, Spring Security, Hibernate, MySQL, MongoDB, and React.js.
+            Full Stack Java Developer based in Pune, Maharashtra, India. Focused on building scalable, secure, and maintainable web applications using Java, Spring Boot, Spring Security, Hibernate, MySQL, MongoDB, and React.js.
           </p>
           <div className="mt-4 flex flex-wrap gap-4 text-sm text-[#525252]">
             {contactEmail && (
@@ -4533,24 +4485,7 @@ export function ResumePage() {
           </div>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-black">
-              <Briefcase size={18} /> Experience
-            </h2>
-            <div className="mt-4 space-y-4">
-              {VERIFIED_EXPERIENCE.map((exp) => (
-                <div key={exp.id}>
-                  <p className="text-base font-semibold text-black">{exp.roleTitle}</p>
-                  <p className="text-sm font-medium text-[#404040]">{exp.company}</p>
-                  <p className="text-xs text-[#525252]">{exp.period}</p>
-                  <p className="mt-1.5 text-sm leading-6 text-[#525252]">{exp.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
+        <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-black">
               <GraduationCap size={18} /> Education &amp; Training
             </h2>
@@ -4571,7 +4506,6 @@ export function ResumePage() {
                 </div>
               ))}
             </div>
-          </div>
         </section>
 
         <section className="rounded-2xl border border-black/12 bg-white p-6 sm:p-7">

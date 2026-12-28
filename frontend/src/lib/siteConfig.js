@@ -50,20 +50,8 @@ export const BASE_NAV_ITEMS = [
 export const FOOTER_BOTTOM_NOTE =
   "Full Stack Java & React Development · Pune, Maharashtra, India";
 
-// Strictly verified professional profile data provided by the owner.
-export const VERIFIED_EXPERIENCE = [
-  {
-    id: "exp-accure",
-    company: "Accure Softech Pvt Ltd",
-    roleTitle: "Software Engineer – Full Stack Java & DevOps",
-    period: "October 2025 – Present",
-    startDate: "2025-10-01",
-    endDate: null,
-    current: true,
-    description:
-      "Full Stack Java & DevOps engineering role based in Pune, Maharashtra, India.",
-  },
-];
+// Verified profile data (keep experience empty until confirmed).
+export const VERIFIED_EXPERIENCE = [];
 
 export const VERIFIED_EDUCATION = [
   {

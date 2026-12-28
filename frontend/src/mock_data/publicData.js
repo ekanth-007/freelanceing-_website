@@ -25,7 +25,7 @@ export const mockProfile = {
   professionalTitle: "Full Stack Java Developer",
   tagline: "Full Stack Java Developer · Pune",
   biographyHtml:
-    "<h2>About Me</h2><p>Hello! I'm Eknath Changade, a Full Stack Java Developer based in Pune, Maharashtra, India, currently working as Software Engineer – Full Stack Java &amp; DevOps at Accure Softech Pvt Ltd (October 2025 – Present). I build practical, scalable, and secure web applications using Java, Spring Boot, MySQL, MongoDB, and React.js.</p><p>Whether you need a business website, an admin panel, a booking/order system, or a REST API, I focus on clear communication, simple handover, and reliable code.</p>",
+    "<h2>About Me</h2><p>Hello! I'm Eknath Changade, a Full Stack Java Developer based in Pune, Maharashtra, India. I build practical, scalable, and secure web applications using Java, Spring Boot, MySQL, MongoDB, and React.js.</p><p>Whether you need a business website, an admin panel, a booking/order system, or a REST API, I focus on clear communication, simple handover, and reliable code.</p>",
   email: "freelacingeknath2000@gmail.com",
   phone: "",
   location: "Pune, Maharashtra, India",
@@ -55,19 +55,7 @@ export const mockProfile = {
     { id: "sk-19", name: "Maven", category: "Tools", proficiency: "Intermediate", featured: false, displayOrder: 18 },
     { id: "sk-20", name: "Postman", category: "Tools", proficiency: "Advanced", featured: false, displayOrder: 19 },
   ],
-  experiences: [
-    {
-      id: "exp-1",
-      company: "Accure Softech Pvt Ltd",
-      roleTitle: "Software Engineer – Full Stack Java & DevOps",
-      descriptionHtml:
-        "<p>Software Engineer – Full Stack Java &amp; DevOps based in Pune, Maharashtra, India.</p>",
-      startDate: "2025-10-01",
-      endDate: null,
-      current: true,
-      displayOrder: 0,
-    },
-  ],
+  experiences: [],
   education: [
     {
       id: "edu-1",

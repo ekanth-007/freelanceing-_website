@@ -361,13 +361,12 @@ describe("freelance platform public site", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders the dedicated Resume page with verified experience, education, training, and PDF download", async () => {
+  it("renders the dedicated Resume page with education, training, and PDF download", async () => {
     window.history.pushState({}, "", "/resume");
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: "Eknath Changade" })).toBeInTheDocument();
-    expect(screen.getByText("Software Engineer – Full Stack Java & DevOps")).toBeInTheDocument();
-    expect(screen.getByText("Accure Softech Pvt Ltd")).toBeInTheDocument();
+    expect(screen.queryByText(/Accure Softech/i)).not.toBeInTheDocument();
     expect(screen.getByText("B.E. Information Technology")).toBeInTheDocument();
     expect(screen.getByText("SEED Infotech, Pune")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /download pdf/i })).toHaveAttribute("href", "/resume.pdf");

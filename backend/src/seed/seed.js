@@ -109,18 +109,7 @@ async function seed() {
           featured: idx === 0,
           displayOrder: idx,
         })),
-        experiences: [
-          {
-            company: "Accure Softech Pvt Ltd",
-            roleTitle: "Software Engineer – Full Stack Java & DevOps",
-            descriptionHtml:
-              "<p>Working as Software Engineer – Full Stack Java &amp; DevOps, building and maintaining full-stack Java and modern web applications.</p>",
-            startDate: "2025-10-01",
-            endDate: null,
-            current: true,
-            displayOrder: 0,
-          },
-        ],
+        experiences: [],
         education: [
           {
             institution: "Anuradha Engineering College",

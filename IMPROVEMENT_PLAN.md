@@ -19,11 +19,10 @@ Incremental improvement plan designed to preserve all existing APIs, database re
 ### A. Design System & Dark/Light Theme (Phases 3–4)
 - Extend public styling so both **Dark** (deep navy `#0b1120`, charcoal surfaces, white text, blue/purple accents) and **Light** (clean white, light neutral surfaces, dark navy ink, matching blue/purple accents) themes work seamlessly with persistent `localStorage` preference via `ThemeContext`.
 - Add a clean theme toggle in the public header and mobile menu.
-- Upgrade Homepage hero, CTAs (`Hire Me`, `View My Work`, `Download Resume`), categorized technical expertise, development services, featured projects, professional experience (`Accure Softech Pvt Ltd`), development process, why work with me, FAQs, and contact CTA.
+- Upgrade Homepage hero, CTAs (`Hire Me`, `View My Work`, `Download Resume`), categorized technical expertise, development services, featured projects, development process, why work with me, FAQs, and contact CTA.
 
 ### B. Profile, About & Dedicated Resume Page (Phases 5 & 10)
 - Update verified profile defaults in `siteConfig.js`, `mock_data/publicData.js`, and `backend/src/seed/seed.js` with:
-  - `Accure Softech Pvt Ltd` — `Software Engineer – Full Stack Java & DevOps` (`October 2025 – Present`)
   - `B.E. Information Technology, Anuradha Engineering College, Chikhli` (`May 2023`)
   - `Full Stack Java Developer – SEED Infotech, Pune`
   - Verified skills grouped into Backend, Frontend, Database, and Tools (`Spring Security`, `Redux`, `Maven`, `Postman` added).

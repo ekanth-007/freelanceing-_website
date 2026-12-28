@@ -22,12 +22,12 @@
 ### Frontend (`cd frontend && npx vitest run`)
 - **Result:** **7/7 test files, 49/49 tests passed** (`App.test.jsx`: 12/12, `AnalyticsDashboardPage`: 9, `AdminLayout`: 5, `LoginPage`: 3, `AdminHomePage`: 3, `ui`: 16, `sanitizeHtml`: 1).
 - Key verified flows:
-  - Home hero, CTAs, Experience (`Accure Softech Pvt Ltd`), `"View All Skills"` expansion (`Spring Security`, `Redux`), single `MySQL` label in `My Skills`, no duplicate mobile tech strip.
+  - Home hero, CTAs, `"View All Skills"` expansion (`Spring Security`, `Redux`), single `MySQL` label in `My Skills`, no duplicate mobile tech strip.
   - About page verified Experience, Education, Training, Technical Skills, Engineering Principles, resume download, LinkedIn & WhatsApp URLs.
   - Services page (4 primary + 7 specialized covering all 9+ requested capabilities), structured detail sections, legacy redirects, unknown slug 404.
   - Portfolio search, category filter pills, `Demo / Concept` badges, accurate meta description.
   - Pricing packages, comparison table, INR/USD toggle, `"Request USD quote"` link, `Maintenance & Technical Support` quotation-based band.
-  - Dedicated `/resume` page (`Accure Softech Pvt Ltd`, `B.E. Information Technology`, `SEED Infotech, Pune`, `/resume.pdf`).
+  - Dedicated `/resume` page (`B.E. Information Technology`, `SEED Infotech, Pune`, `/resume.pdf`).
   - 5-step Quote wizard (`Client Details` → `Project Details` → `Budget & Timeline` → `Attachments` → `Review & Submit`) with per-step validation and accessible progress bar.
   - Contact form submission, disposable email blocking, LinkedIn/WhatsApp/Email cards.
   - Privacy page accurate disclosures without duplication.

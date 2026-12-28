@@ -17,7 +17,7 @@ export async function nextSequence(name, prefix) {
   const doc = await Counter.findOneAndUpdate(
     { _id: key },
     { $inc: { seq: 1 } },
-    { new: true, upsert: true },
+    { returnDocument: "after", upsert: true },
   );
   return `${prefix}-${year}-${String(doc.seq).padStart(4, "0")}`;
 }

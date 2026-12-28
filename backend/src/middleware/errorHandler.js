@@ -12,7 +12,7 @@ export function errorHandler(err, _req, res, _next) {
     return sendError(res, err.status, err.message, err.errorCode);
   }
   if (err instanceof ZodError) {
-    const first = err.errors[0];
+    const first = err.issues[0];
     const message = first ? `${first.path.join(".") || "input"}: ${first.message}` : "Validation failed.";
     return sendError(res, 400, message, "VALIDATION_ERROR");
   }

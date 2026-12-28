@@ -99,7 +99,7 @@ router.post(
     const stored = await RefreshToken.findOneAndUpdate(
       { tokenHash, revokedAt: null, expiresAt: { $gt: new Date() } },
       { $set: { revokedAt: new Date() } },
-      { new: true },
+      { returnDocument: "after" },
     );
     if (!stored) {
       // Reuse detection: if an already-revoked token is replayed, revoke all sessions for that admin.

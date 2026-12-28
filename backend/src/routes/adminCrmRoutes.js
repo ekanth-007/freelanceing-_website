@@ -116,7 +116,7 @@ router.patch(
     const item = await Inquiry.findByIdAndUpdate(
       req.params.id,
       { $set: { status } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!item) throw new AppError(404, "Inquiry not found.", "NOT_FOUND");
     await recordAudit(req, "UPDATE_STATUS", "INQUIRY", item._id, item.status);
@@ -226,7 +226,7 @@ router.patch(
     const lead = await Lead.findByIdAndUpdate(
       req.params.id,
       { $set: { stage, lostReason } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!lead) throw new AppError(404, "Lead not found.", "NOT_FOUND");
     await recordAudit(req, "UPDATE_STAGE", "LEAD", lead._id, lead.stage);
@@ -286,7 +286,7 @@ router.patch(
     const activity = await LeadActivity.findOneAndUpdate(
       { _id: req.params.activityId, leadId: req.params.id },
       { $set: { completedAt: new Date() } },
-      { new: true },
+      { returnDocument: "after" },
     );
     if (!activity) throw new AppError(404, "Activity not found.", "NOT_FOUND");
     return sendSuccess(res, activity.toJSON(), "Follow-up completed.");
@@ -454,7 +454,7 @@ router.put(
     const project = await Project.findByIdAndUpdate(
       req.params.id,
       { $set: pickAllowedFields(req.body, Project) },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!project) throw new AppError(404, "Project not found.", "NOT_FOUND");
     await recordAudit(req, "UPDATE", "PROJECT", project._id, project.name);
@@ -643,7 +643,7 @@ router.put(
     const invoice = await Invoice.findByIdAndUpdate(
       req.params.id,
       { $set: pickAllowedFields(req.body, Invoice, ["paidAmount", "invoiceNumber"]) },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!invoice) throw new AppError(404, "Invoice not found.", "NOT_FOUND");
     return sendSuccess(res, invoice.toJSON(), "Invoice updated.");
@@ -658,7 +658,7 @@ router.patch(
     const invoice = await Invoice.findByIdAndUpdate(
       req.params.id,
       { $set: { status } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!invoice) throw new AppError(404, "Invoice not found.", "NOT_FOUND");
     if (status === "OVERDUE") {
@@ -726,7 +726,7 @@ router.post(
     const updatedInvoice = await Invoice.findByIdAndUpdate(
       existingInvoice._id,
       { $inc: { paidAmount: Number(payment.amount) } },
-      { new: true },
+      { returnDocument: "after" },
     );
     if (updatedInvoice) {
       const nextStatus =
@@ -799,7 +799,7 @@ router.put(
     const expense = await Expense.findByIdAndUpdate(
       req.params.id,
       { $set: pickAllowedFields(req.body, Expense) },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!expense) throw new AppError(404, "Expense not found.", "NOT_FOUND");
     return sendSuccess(res, expense.toJSON(), "Expense updated.");

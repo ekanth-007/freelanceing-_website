@@ -101,7 +101,7 @@ router.patch(
     const updated = await Notification.findByIdAndUpdate(
       req.params.id,
       { $set: { read: true, readAt: new Date() } },
-      { new: true },
+      { returnDocument: "after" },
     );
     if (!updated) throw new AppError(404, "Notification not found.", "NOT_FOUND");
     const unreadCount = await Notification.countDocuments({ read: false });

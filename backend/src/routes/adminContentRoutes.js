@@ -62,7 +62,7 @@ router.put(
     const doc = await WebsiteSettings.findOneAndUpdate(
       { singletonKey: "default" },
       { $set: { ...payload, singletonKey: "default" } },
-      { new: true, upsert: true, runValidators: true },
+      { returnDocument: "after", upsert: true, runValidators: true },
     );
     await recordAudit(req, "UPDATE", "WEBSITE_SETTINGS", doc._id, "Updated website settings");
     return sendSuccess(res, doc.toJSON(), "Settings updated.");
@@ -86,7 +86,7 @@ router.put(
     const doc = await Profile.findOneAndUpdate(
       { singletonKey: "default" },
       { $set: { ...payload, singletonKey: "default" } },
-      { new: true, upsert: true, runValidators: true },
+      { returnDocument: "after", upsert: true, runValidators: true },
     );
     await recordAudit(req, "UPDATE", "PROFILE", doc._id, "Updated profile");
     return sendSuccess(res, doc.toJSON(), "Profile updated.");
@@ -124,7 +124,7 @@ function registerSimpleCrud(basePath, Model, entityName, sort = { displayOrder: 
       const updated = await Model.findByIdAndUpdate(
         req.params.id,
         { $set: payload },
-        { new: true, runValidators: true },
+        { returnDocument: "after", runValidators: true },
       );
       if (!updated) throw new AppError(404, `${entityName} not found.`, "NOT_FOUND");
       await recordAudit(req, "UPDATE", entityName, updated._id, `Updated ${entityName}`);
@@ -197,7 +197,7 @@ router.put(
     const updated = await PortfolioProject.findByIdAndUpdate(
       req.params.id,
       { $set: payload },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!updated) throw new AppError(404, "Project not found.", "NOT_FOUND");
     await recordAudit(req, "UPDATE", "PORTFOLIO_PROJECT", updated._id, updated.title);
@@ -273,7 +273,7 @@ router.put(
     const updated = await BlogPost.findByIdAndUpdate(
       req.params.id,
       { $set: payload },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     );
     if (!updated) throw new AppError(404, "Post not found.", "NOT_FOUND");
     await recordAudit(req, "UPDATE", "BLOG_POST", updated._id, updated.title);

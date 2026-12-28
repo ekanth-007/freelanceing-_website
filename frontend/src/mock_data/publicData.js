@@ -242,7 +242,7 @@ export const mockPortfolio = [
     clientName: "Personal Project",
     projectType: "E-commerce Web Application",
     isDemo: true,
-    projectUrl: null,
+    projectUrl: "https://sacred-spiritual-e-commerce-platfor.vercel.app/",
     completedAt: null,
     featured: false,
     published: true,

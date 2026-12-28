@@ -353,6 +353,7 @@ async function seed() {
       clientName: "Personal Project",
       projectType: "E-commerce Web Application",
       isDemo: true,
+      projectUrl: "https://sacred-spiritual-e-commerce-platfor.vercel.app/",
       featured: false,
       published: true,
       displayOrder: 5,

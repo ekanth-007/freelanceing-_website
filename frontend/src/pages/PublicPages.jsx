@@ -3011,7 +3011,7 @@ export function PricingPublicPage() {
                           ) : (
                             <>
                               <p className="text-lg font-medium text-[#1f1f1f]">
-                                Ask for pricing
+                                Request a Custom Quote
                               </p>
                               <p className="mt-1 text-sm text-[#525252]">
                                 {currency} pricing is not listed.{" "}

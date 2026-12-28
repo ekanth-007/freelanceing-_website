@@ -345,6 +345,28 @@ async function handleInquirySubmission(req, res, type) {
       throw new AppError(400, "Spam protection check failed. Please try again.", "CAPTCHA_FAILED");
     }
 
+    // Duplicate submission prevention (5-minute window for identical email, type, and message)
+    const normalizedEmail = parsed.email.toLowerCase();
+    const recentDuplicate = await Inquiry.findOne({
+      email: normalizedEmail,
+      type,
+      description: parsed.description,
+      createdAt: { $gte: new Date(Date.now() - 5 * 60 * 1000) },
+    }).sort({ createdAt: -1 });
+    if (recentDuplicate) {
+      for (const file of files) deleteUploadIfPresent(file.filename);
+      return sendSuccess(
+        res,
+        {
+          inquiryNumber: recentDuplicate.inquiryNumber,
+          duplicate: true,
+          message: "Your message was already received recently. No duplicate request was created.",
+        },
+        "Already received.",
+        200,
+      );
+    }
+
     // Validate per-file size (5 MB for images, 10 MB for PDFs)
     const attachments = [];
     for (const file of files) {

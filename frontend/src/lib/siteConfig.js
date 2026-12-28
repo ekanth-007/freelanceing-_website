@@ -5,17 +5,13 @@ export const SITE_DESCRIPTION =
 export const DEFAULT_SEO_TITLE =
   "Eknath Changade — Full Stack Java Developer | Spring Boot & React";
 export const DEFAULT_SITE_URL = "https://freelanceing-website.vercel.app";
-export const LEGACY_SITE_HOSTS = new Set(["websiteown-frontend.vercel.app"]);
 
 export function resolveCanonicalSiteUrl(rawUrl) {
   if (!rawUrl || typeof rawUrl !== "string") return DEFAULT_SITE_URL;
   const trimmed = rawUrl.trim().replace(/\/$/, "");
   if (!trimmed) return DEFAULT_SITE_URL;
   try {
-    const parsed = new URL(trimmed);
-    if (LEGACY_SITE_HOSTS.has(parsed.hostname.toLowerCase())) {
-      return DEFAULT_SITE_URL;
-    }
+    new URL(trimmed);
     return trimmed;
   } catch {
     return DEFAULT_SITE_URL;

@@ -8,7 +8,7 @@ export const mockWebsiteSettings = {
   siteDescription:
     "Business websites, admin panels, booking/order systems, and REST APIs built with Spring Boot and React for small businesses and startups.",
   siteUrl: "https://freelanceing-website.vercel.app",
-  contactEmail: "ekanathchangade@gmail.com",
+  contactEmail: "freelacingeknath2000@gmail.com",
   contactPhone: "",
   defaultSeoTitle: "Eknath Changade — Business Websites, Admin Panels & REST APIs",
   defaultSeoDescription:
@@ -26,7 +26,7 @@ export const mockProfile = {
   tagline: "Full Stack Java Developer · Pune",
   biographyHtml:
     "<h2>About Me</h2><p>Hello! I'm Eknath Changade, a Full Stack Java Developer based in Pune, Maharashtra, India, currently working as Software Engineer – Full Stack Java &amp; DevOps at Accure Softech Pvt Ltd (October 2025 – Present). I build practical, scalable, and secure web applications using Java, Spring Boot, MySQL, MongoDB, and React.js.</p><p>Whether you need a business website, an admin panel, a booking/order system, or a REST API, I focus on clear communication, simple handover, and reliable code.</p>",
-  email: "ekanathchangade@gmail.com",
+  email: "freelacingeknath2000@gmail.com",
   phone: "",
   location: "Pune, Maharashtra, India",
   timezone: "Asia/Kolkata",

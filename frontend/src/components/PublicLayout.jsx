@@ -8,12 +8,12 @@ import { trackConversionEvent } from "../lib/trackEvent.js";
 import ThemeToggle from "../theme/ThemeToggle.jsx";
 import {
   BASE_NAV_ITEMS,
-  DEFAULT_CONTACT_EMAIL,
   FOOTER_BOTTOM_NOTE,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
   cleanSocialUrl,
+  resolveContactEmail,
   resolveGithubUrl,
   resolveLinkedInUrl,
   resolveWhatsAppUrl,
@@ -110,7 +110,7 @@ export default function PublicLayout() {
     ? BASE_NAV_ITEMS
     : BASE_NAV_ITEMS.filter(([, to]) => to !== "/pricing");
   const navItems = hasBlogPosts ? [...baseNav, ["Blog", "/blog"]] : baseNav;
-  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
+  const contactEmail = resolveContactEmail(settings, profile);
 
   const brand = settings?.siteTitle || profile?.fullName || SITE_NAME;
   const siteDescription = sanitizeSiteCopy(settings?.siteDescription, SITE_DESCRIPTION);

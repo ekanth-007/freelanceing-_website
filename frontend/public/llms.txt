@@ -18,4 +18,4 @@
 - Core stack: Java, Spring Boot, REST APIs, MySQL, React.js, Tailwind CSS
 - WhatsApp: https://wa.me/918329274587
 - LinkedIn: https://linkedin.com/in/eknath-changade-full-stack-java-developer
-- Contact email: ekanathchangade@gmail.com
+- Contact email: freelacingeknath2000@gmail.com

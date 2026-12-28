@@ -65,7 +65,6 @@ import { apiClient, apiErrorMessage, publicMediaUrl } from "../lib/api.js";
 import { sanitizeHtml } from "../lib/sanitizeHtml.js";
 import { trackConversionEvent } from "../lib/trackEvent.js";
 import {
-  DEFAULT_CONTACT_EMAIL,
   DEFAULT_SEO_TITLE,
   DEFAULT_SITE_URL,
   GTM_CONTAINER_ID,
@@ -85,6 +84,7 @@ import {
   formatPackageTitle,
   isDemoProject,
   resolveCanonicalSiteUrl,
+  resolveContactEmail,
   resolveLinkedInUrl,
   resolveWhatsAppUrl,
   sanitizeSiteCopy,
@@ -488,7 +488,7 @@ function socialSchema(profile, settings) {
     description: sanitizeSiteCopy(profile?.tagline, SITE_DESCRIPTION),
     url: origin,
     image: resolveSeoImageUrl(profile?.profileImageId || "/profile.jpg", origin),
-    email: profile?.email || settings?.contactEmail || undefined,
+    email: resolveContactEmail(settings, profile),
     address: {
       "@type": "PostalAddress",
       addressLocality: "Pune",
@@ -1474,7 +1474,7 @@ export function AboutPage() {
   const projectsQuery = usePublicQuery("portfolio", "/public/portfolio");
   const showcaseProjects = (projectsQuery.data || []).slice(0, 3);
   const whatsappUrl = resolveWhatsAppUrl(profile);
-  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
+  const contactEmail = resolveContactEmail(settings, profile);
   const photoId = profile?.profileImageId || "/profile.jpg";
   const crumbs = [
     { name: "Home", path: "/" },
@@ -4233,7 +4233,7 @@ function InquiryForm({ quote = false }) {
 
 export function ContactPage() {
   const { settings, profile } = useOutletContext() || {};
-  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
+  const contactEmail = resolveContactEmail(settings, profile);
   const whatsappUrl = resolveWhatsAppUrl(profile);
   const crumbs = [
     { name: "Home", path: "/" },
@@ -4337,7 +4337,7 @@ export function ContactPage() {
 
 export function QuotePage() {
   const { settings, profile } = useOutletContext() || {};
-  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
+  const contactEmail = resolveContactEmail(settings, profile);
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Get a Quote", path: "/quote" },
@@ -4391,7 +4391,7 @@ export function QuotePage() {
 
 export function PrivacyPage() {
   const settings = usePublicSettings();
-  const contactEmail = settings?.contactEmail || DEFAULT_CONTACT_EMAIL;
+  const contactEmail = resolveContactEmail(settings, undefined);
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Privacy Policy", path: "/privacy" },
@@ -4469,7 +4469,7 @@ export function ResumePage() {
   const { settings, profile } = useOutletContext() || {};
   const projectsQuery = usePublicQuery("portfolio", "/public/portfolio");
   const projects = Array.isArray(projectsQuery.data) ? projectsQuery.data : [];
-  const contactEmail = settings?.contactEmail || profile?.email || DEFAULT_CONTACT_EMAIL;
+  const contactEmail = resolveContactEmail(settings, profile);
   const linkedinUrl = resolveLinkedInUrl(profile);
   const resumeUrl = profile?.resumeMediaId
     ? publicMediaUrl(profile.resumeMediaId)

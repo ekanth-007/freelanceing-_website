@@ -25,7 +25,7 @@ Live execution tracker for all 17 phases executed in P0 → P1 → P2 order.
 
 ## Pending Owner Decisions / External Inputs
 
-- Confirm canonical email: `ekanathchangade@gmail.com` vs `freelacingeknath2000@gmail.com`.
+- Canonical email updated to `freelacingeknath2000@gmail.com` across the codebase (`ekanathchangade@gmail.com` removed). Still update `Profile.email` in MongoDB Atlas and `frontend/public/resume.pdf`.
 - Provide verified details for `TaskFlow Project Management System` and `Horizon Studio Website` if they should be published.
 - Provide USD prices for pricing packages if numeric USD amounts should be shown.
 - Replace `frontend/public/resume.pdf` with an updated PDF reflecting `Accure Softech Pvt Ltd`, `https://freelanceing-website.vercel.app`, and confirmed email.

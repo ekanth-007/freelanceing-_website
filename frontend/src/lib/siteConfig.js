@@ -22,7 +22,20 @@ export function resolveCanonicalSiteUrl(rawUrl) {
   }
 }
 
-export const DEFAULT_CONTACT_EMAIL = "ekanathchangade@gmail.com";
+export const DEFAULT_CONTACT_EMAIL = "freelacingeknath2000@gmail.com";
+const REMOVED_CONTACT_EMAILS = new Set(["ekanathchangade@gmail.com"]);
+
+export function resolveContactEmail(settings, profile) {
+  const candidates = [settings?.contactEmail, profile?.email, DEFAULT_CONTACT_EMAIL];
+  for (const raw of candidates) {
+    if (typeof raw !== "string") continue;
+    const trimmed = raw.trim();
+    if (trimmed && !REMOVED_CONTACT_EMAILS.has(trimmed.toLowerCase())) {
+      return trimmed;
+    }
+  }
+  return DEFAULT_CONTACT_EMAIL;
+}
 export const DEFAULT_WHATSAPP_URL = "https://wa.me/918329274587";
 export const DEFAULT_LINKEDIN_URL =
   "https://linkedin.com/in/eknath-changade-full-stack-java-developer";

@@ -45,7 +45,7 @@ Several real defects and gaps were verified against both source code and the liv
 ## 3. Data & Business Gaps Requiring Owner Input
 
 - **Verified projects not in repo/DB:** `TaskFlow Project Management System` and `Horizon Studio Website` were mentioned as *potential* projects in the prompt, but no source data, screenshots, or URLs exist in this workspace or live API. They are **not** fabricated.
-- **Email discrepancy:** Live `WebsiteSettings.contactEmail` and `backend/.env` `ADMIN_EMAIL` use `freelacingeknath2000@gmail.com`; `Profile.email`, `llms.txt`, `siteConfig.js`, and `resume.pdf` use `ekanathchangade@gmail.com`. Owner must confirm the single canonical email.
+- **Email update:** Canonical email standardized to `freelacingeknath2000@gmail.com` (`ekanathchangade@gmail.com` removed from code/config/llms.txt). Still update MongoDB Atlas `Profile.email` and replace `frontend/public/resume.pdf`.
 - **USD Pricing:** Only INR prices exist (`₹8,000`, `₹25,000`, `₹50,000`). USD amounts require owner input.
 - **Client testimonials:** None exist in DB (`[]`). Testimonials section stays hidden until real verified testimonials are provided.
 - **Live DB update:** MongoDB Atlas MCP access is disabled for the organization. Profile experience (`Accure Softech Pvt Ltd`, Oct 2025 – Present), training (`SEED Infotech, Pune`), skills (`Spring Security`, `Redux`, `Maven`, `Postman`), and `WebsiteSettings.siteUrl` (`https://freelanceing-website.vercel.app`) are updated in frontend fallback/seed code and should also be synced in Admin CMS or by running an idempotent update script against Atlas.

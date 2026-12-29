@@ -283,13 +283,14 @@ export default function HomePage() {
                 <span className="size-2 rounded-full bg-[var(--pub-ok)]" />
                 {SITE_TAGLINE}
               </PublicBadge>
-              <h1 className="text-[34px] font-bold leading-[1.1] tracking-tight text-[var(--pub-ink)] sm:text-[44px] lg:text-[52px] lg:leading-[1.06]">
-                Building Digital Solutions That{" "}
-                <span className="public-gradient-text">Help Your Business Grow.</span>
+              <h1 className="text-balance text-[32px] font-bold leading-[1.12] tracking-tight text-[var(--pub-ink)] sm:text-[44px] lg:text-[52px] lg:leading-[1.06]">
+                Websites and web apps that{" "}
+                <span className="public-gradient-text">make your business easier to run.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-[var(--pub-ink-2)] sm:text-lg">
-                I build professional business websites, custom web applications, admin dashboards,
-                booking systems, and REST APIs using modern technologies.
+                I&apos;m Eknath, a freelance Java &amp; React developer in Pune. I build business
+                websites, admin panels and booking systems, with clear scope and pricing agreed
+                upfront.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <PublicButton

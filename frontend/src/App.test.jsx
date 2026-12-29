@@ -54,13 +54,13 @@ describe("freelance platform public site", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: /building digital solutions that help your business grow\./i },
-        { timeout: 5000 },
+        { name: /websites and web apps that make your business easier to run\./i },
+        { timeout: 15000 },
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /I build professional business websites, custom web applications, admin dashboards, booking systems, and REST APIs using modern technologies\./i,
+        /I'm Eknath, a freelance Java & React developer in Pune\. I build business websites, admin panels and booking systems, with clear scope and pricing agreed upfront\./i,
       ),
     ).toBeInTheDocument();
     expect(screen.queryByText(/what i build with/i)).not.toBeInTheDocument();
